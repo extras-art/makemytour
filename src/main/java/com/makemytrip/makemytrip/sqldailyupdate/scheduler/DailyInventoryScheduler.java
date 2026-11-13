@@ -23,10 +23,11 @@ public class DailyInventoryScheduler {
         this.properties = properties;
     }
 
-    @Scheduled(
-        cron = "${app.inventory.refresh.cron:0 0 0 * * *}",
-        zone = "${app.inventory.refresh.timezone:Asia/Kolkata}"
-    )
+    // Background cron execution disabled per standard static SQL database requirements.
+    // @Scheduled(
+    //     cron = "${app.inventory.refresh.cron:0 0 0 * * *}",
+    //     zone = "${app.inventory.refresh.timezone:Asia/Kolkata}"
+    // )
     public void scheduleDailyRefresh() {
         if (!properties.isEnabled()) {
             log.info("Scheduled daily inventory refresh skipped: app.inventory.refresh.enabled is false.");

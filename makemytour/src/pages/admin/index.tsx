@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import type { GetServerSideProps } from "next";
 import AdminRouteGuard from "@/features/admin-panel/components/AdminRouteGuard";
 import WelcomeAdminSplash from "@/features/admin-panel/components/WelcomeAdminSplash";
 import AdminSidebarLayout from "@/features/admin-panel/components/AdminSidebarLayout";
@@ -9,10 +10,14 @@ import UsersManagementTab from "@/features/admin-panel/views/UsersManagementTab"
 import FlightsManagementTab from "@/features/admin-panel/views/FlightsManagementTab";
 import HotelsManagementTab from "@/features/admin-panel/views/HotelsManagementTab";
 import BookingsAndRefundsTab from "@/features/admin-panel/views/BookingsAndRefundsTab";
-import InventoryAutomationTab from "@/features/admin-panel/views/InventoryAutomationTab";
-import PricingManagementTab from "@/features/admin-panel/views/PricingManagementTab";
 import AuditLogsTab from "@/features/admin-panel/views/AuditLogsTab";
 import type { AdminTab } from "@/features/admin-panel/types/admin.types";
+
+export const getServerSideProps: GetServerSideProps = async () => {
+  return {
+    props: {},
+  };
+};
 
 export default function AdminPage() {
   const user = useSelector((state: any) => state.user?.user);
@@ -58,7 +63,7 @@ export default function AdminPage() {
             adminEmail={user?.email}
             adminName={user?.name}
           >
-            <div className="p-6">
+            <div className="p-6 bg-slate-50 min-h-screen">
               {activeTab === "overview" && <OverviewTab />}
               {activeTab === "users" && (
                 <UsersManagementTab currentAdminEmail={user?.email} />
@@ -66,8 +71,6 @@ export default function AdminPage() {
               {activeTab === "flights" && <FlightsManagementTab />}
               {activeTab === "hotels" && <HotelsManagementTab />}
               {activeTab === "bookings" && <BookingsAndRefundsTab />}
-              {activeTab === "inventory" && <InventoryAutomationTab />}
-              {activeTab === "pricing" && <PricingManagementTab />}
               {activeTab === "audit" && <AuditLogsTab />}
             </div>
           </AdminSidebarLayout>

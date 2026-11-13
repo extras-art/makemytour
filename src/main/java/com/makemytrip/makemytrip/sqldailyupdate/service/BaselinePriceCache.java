@@ -76,35 +76,20 @@ public class BaselinePriceCache {
     @PostConstruct
     public void initBaselineCache() {
         try {
+            // Static SQL Read-Only Cache Initialization: Populate in-memory cache without mutating MySQL tables
             flightRepository.findAll().forEach(flight -> {
                 if (flight.getId() != null && flight.getPrice() != null) {
                     BigDecimal price = flight.getPrice();
-                    // Reset runaway prices exceeding 100,000 or outside clamp bounds back to realistic prices
-                    if (price.compareTo(RUNAWAY_THRESHOLD) > 0 || price.compareTo(MIN_FLIGHT_PRICE) < 0 || price.compareTo(MAX_FLIGHT_PRICE) > 0) {
-                        BigDecimal resetPrice = generateRealisticFlightPrice(flight);
-                        flight.setPrice(resetPrice);
-                        flightRepository.save(flight);
-                        price = resetPrice;
-                        log.info("Reset runaway flight #{} price to ₹{}", flight.getId(), resetPrice);
-                    }
                     flightBaselinePrices.put(flight.getId(), clampFlightPrice(price));
                 }
             });
             hotelRepository.findAll().forEach(hotel -> {
                 if (hotel.getId() != null && hotel.getPricePerNight() != null) {
                     BigDecimal price = hotel.getPricePerNight();
-                    // Reset runaway prices exceeding 100,000 or outside clamp bounds back to realistic prices
-                    if (price.compareTo(RUNAWAY_THRESHOLD) > 0 || price.compareTo(MIN_HOTEL_PRICE) < 0 || price.compareTo(MAX_HOTEL_PRICE) > 0) {
-                        BigDecimal resetPrice = generateRealisticHotelPrice(hotel);
-                        hotel.setPricePerNight(resetPrice);
-                        hotelRepository.save(hotel);
-                        price = resetPrice;
-                        log.info("Reset runaway hotel #{} price to ₹{}", hotel.getId(), resetPrice);
-                    }
                     hotelBaselinePrices.put(hotel.getId(), clampHotelPrice(price));
                 }
             });
-            log.info("Initialized BaselinePriceCache with {} flights and {} hotels.",
+            log.info("Initialized read-only BaselinePriceCache with {} flights and {} hotels.",
                     flightBaselinePrices.size(), hotelBaselinePrices.size());
         } catch (Exception e) {
             log.warn("BaselinePriceCache startup initialization postponed or failed: {}", e.getMessage());

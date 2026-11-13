@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "clean": "rm -rf .next.nosync/*",
+    "dev": "mkdir -p .next.nosync && rm -rf .next.nosync/* && next dev -p 3000",
+    "build": "mkdir -p .next.nosync && rm -rf .next.nosync/* && next build",
     "start": "next start",
     "lint": "next lint"
   },

@@ -1,10 +1,9 @@
 package com.makemytrip.makemytrip.sqldailyupdate.config;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
-@EnableScheduling
+// @EnableScheduling disabled to ensure zero automatic background cron jobs against MySQL
 public class SchedulingConfig {
 }
 

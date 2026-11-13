@@ -325,24 +325,25 @@ public class DynamicPricingEngineService {
     @PostConstruct
     public void initializePricing() {
         try {
+            // Seed price history for customer trend charts without mutating MySQL flights/hotels prices
             flightRepository.findByActiveTrue().forEach(flight -> {
                 try {
                     seedPriceHistory(EntityType.FLIGHT, flight.getId());
-                    applyDynamicPrice(EntityType.FLIGHT, flight.getId());
+                    // Static SQL requirement: do NOT alter MySQL flights.price on startup
                 } catch (Exception e) {
-                    log.warn("Failed seeding flight pricing {}: {}", flight.getId(), e.getMessage());
+                    log.warn("Failed seeding flight price history {}: {}", flight.getId(), e.getMessage());
                 }
             });
 
             hotelRepository.findByActiveTrue().forEach(hotel -> {
                 try {
                     seedPriceHistory(EntityType.HOTEL, hotel.getId());
-                    applyDynamicPrice(EntityType.HOTEL, hotel.getId());
+                    // Static SQL requirement: do NOT alter MySQL hotels.price_per_night on startup
                 } catch (Exception e) {
-                    log.warn("Failed seeding hotel pricing {}: {}", hotel.getId(), e.getMessage());
+                    log.warn("Failed seeding hotel price history {}: {}", hotel.getId(), e.getMessage());
                 }
             });
-            log.info("Initialized dynamic pricing & price history for flights and hotels.");
+            log.info("Initialized dynamic pricing read services (MySQL flight & hotel prices remain static).");
         } catch (Exception e) {
             log.warn("Deferred dynamic pricing initialization: {}", e.getMessage());
         }

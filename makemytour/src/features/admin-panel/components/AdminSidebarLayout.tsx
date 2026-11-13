@@ -4,8 +4,6 @@ import {
   Plane,
   Building2,
   BookOpen,
-  RefreshCw,
-  TrendingUp,
   ClipboardList,
   LogOut,
   ShieldCheck,
@@ -30,22 +28,7 @@ const NAV_ITEMS: SidebarItem[] = [
   { id: "users", label: "User Management", icon: <Users className="w-4 h-4" /> },
   { id: "flights", label: "Flight Management", icon: <Plane className="w-4 h-4" /> },
   { id: "hotels", label: "Hotel Management", icon: <Building2 className="w-4 h-4" /> },
-  { id: "bookings", label: "Booking Management", icon: <BookOpen className="w-4 h-4" /> },
-  { id: "bookings", label: "Cancellation & Refunds", icon: <RefreshCw className="w-4 h-4" /> },
-  { id: "inventory", label: "Inventory Automation", icon: <RefreshCw className="w-4 h-4" /> },
-  { id: "pricing", label: "Pricing Management", icon: <TrendingUp className="w-4 h-4" /> },
-  { id: "audit", label: "Admin Activity Logs", icon: <ClipboardList className="w-4 h-4" /> },
-];
-
-// De-dup so "Booking Management" and "Cancellation & Refunds" both map to "bookings" tab
-const UNIQUE_NAV: SidebarItem[] = [
-  { id: "overview", label: "Dashboard Overview", icon: <LayoutDashboard className="w-4 h-4" /> },
-  { id: "users", label: "User Management", icon: <Users className="w-4 h-4" /> },
-  { id: "flights", label: "Flight Management", icon: <Plane className="w-4 h-4" /> },
-  { id: "hotels", label: "Hotel Management", icon: <Building2 className="w-4 h-4" /> },
   { id: "bookings", label: "Booking & Refund Mgmt", icon: <BookOpen className="w-4 h-4" /> },
-  { id: "inventory", label: "Inventory Automation", icon: <RefreshCw className="w-4 h-4" /> },
-  { id: "pricing", label: "Pricing Management", icon: <TrendingUp className="w-4 h-4" /> },
   { id: "audit", label: "Admin Activity Logs", icon: <ClipboardList className="w-4 h-4" /> },
 ];
 
@@ -74,91 +57,91 @@ export default function AdminSidebarLayout({
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0f1117]">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       {/* Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-[#1a1d27] border-r border-gray-800 fixed inset-y-0 left-0 z-30">
+      <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 z-30">
         {/* Logo */}
-        <div className="p-5 border-b border-gray-800">
+        <div className="p-5 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center shadow-sm">
               <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white leading-none">MakeMyTour</p>
-              <p className="text-[10px] text-red-400 font-mono uppercase tracking-wider">Command Center</p>
+              <p className="text-sm font-bold text-slate-900 leading-none">MakeMyTour</p>
+              <p className="text-[10px] text-red-600 font-mono uppercase tracking-wider font-semibold">Command Center</p>
             </div>
           </div>
         </div>
 
         {/* Admin Info */}
-        <div className="px-4 py-3 border-b border-gray-800">
-          <p className="text-xs text-gray-400 truncate">{adminEmail}</p>
-          <p className="text-[10px] mt-0.5 font-bold text-red-400 uppercase tracking-wider">Administrator</p>
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/50">
+          <p className="text-xs text-slate-600 font-medium truncate">{adminEmail || "admin@makemytour.com"}</p>
+          <p className="text-[10px] mt-0.5 font-bold text-red-600 uppercase tracking-wider">Administrator</p>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4 px-2">
-          <p className="px-3 mb-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Navigation</p>
-          {UNIQUE_NAV.map((item, idx) => {
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+          <p className="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Navigation</p>
+          {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
-                key={`${item.id}-${idx}`}
+                key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 text-sm font-medium transition-all ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                   isActive
-                    ? "bg-red-600/15 text-red-400 border border-red-600/30"
-                    : "text-gray-400 hover:text-white hover:bg-white/5"
+                    ? "bg-red-50 text-red-600 border-l-4 border-red-600 font-semibold shadow-xs"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
-                {item.icon}
+                <span className={isActive ? "text-red-600" : "text-slate-500"}>{item.icon}</span>
                 <span className="flex-1 text-left">{item.label}</span>
-                {isActive && <ChevronRight className="w-3.5 h-3.5 text-red-400" />}
+                {isActive && <ChevronRight className="w-3.5 h-3.5 text-red-600" />}
               </button>
             );
           })}
         </nav>
 
         {/* Footer actions */}
-        <div className="p-3 border-t border-gray-800 space-y-1">
+        <div className="p-3 border-t border-slate-200 space-y-1 bg-white">
           <button
             onClick={() => router.push("/")}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all font-medium"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 text-slate-400" />
             Back to Site
           </button>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-red-600/10 transition-all"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-red-600 hover:text-red-700 hover:bg-red-50 transition-all font-medium"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4 text-red-500" />
             Logout
           </button>
         </div>
       </aside>
 
-      {/* Mobile top nav (simplified) */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-[#1a1d27] border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+      {/* Mobile top nav */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-md bg-red-600 flex items-center justify-center">
             <ShieldCheck className="w-4 h-4 text-white" />
           </div>
-          <span className="text-sm font-bold text-white">Admin Panel</span>
+          <span className="text-sm font-bold text-slate-900">Admin Panel</span>
         </div>
-        <button onClick={handleLogout} className="text-red-400 text-sm font-medium">
+        <button onClick={handleLogout} className="text-red-600 text-sm font-semibold hover:text-red-700">
           Logout
         </button>
       </div>
 
       {/* Mobile tab bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#1a1d27] border-t border-gray-800 flex overflow-x-auto">
-        {UNIQUE_NAV.slice(0, 5).map((item, idx) => (
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 flex overflow-x-auto shadow-md">
+        {NAV_ITEMS.map((item) => (
           <button
-            key={`m-${item.id}-${idx}`}
+            key={`m-${item.id}`}
             onClick={() => onTabChange(item.id)}
             className={`flex-1 min-w-[60px] flex flex-col items-center py-2 px-1 text-[10px] transition-all ${
-              activeTab === item.id ? "text-red-400" : "text-gray-500"
+              activeTab === item.id ? "text-red-600 font-semibold" : "text-slate-500 hover:text-slate-800"
             }`}
           >
             {item.icon}
@@ -168,10 +151,9 @@ export default function AdminSidebarLayout({
       </div>
 
       {/* Main content */}
-      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 pb-16 lg:pb-0 overflow-y-auto bg-[#0f1117] min-h-screen">
+      <main className="flex-1 lg:ml-64 pt-14 lg:pt-0 pb-16 lg:pb-0 overflow-y-auto bg-slate-50 min-h-screen text-slate-900">
         {children}
       </main>
     </div>
   );
 }
-

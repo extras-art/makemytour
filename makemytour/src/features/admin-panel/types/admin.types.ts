@@ -15,7 +15,6 @@ export interface AdminOverviewStats {
   refundedBookings: number;
   recentRegistrations: AdminUser[];
   recentBookings: BookingSummary[];
-  lastInventorySummary: any;
 }
 
 export interface BookingSummary {
@@ -108,7 +107,5 @@ export type AdminTab =
   | "flights"
   | "hotels"
   | "bookings"
-  | "inventory"
-  | "pricing"
   | "audit";
 

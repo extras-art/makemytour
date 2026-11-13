@@ -7,7 +7,6 @@ import {
   Building2,
   BookOpen,
   TrendingUp,
-  TrendingDown,
   RefreshCw,
   CheckCircle2,
   XCircle,
@@ -28,14 +27,14 @@ function KpiCard({
   color: string;
 }) {
   return (
-    <div className="bg-[#1a1d27] border border-gray-800 rounded-xl p-5 flex items-start gap-4">
+    <div className="bg-white border border-slate-200 shadow-xs rounded-xl p-5 flex items-start gap-4">
       <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center flex-shrink-0`}>
         {icon}
       </div>
       <div>
-        <p className="text-xs text-gray-400 font-medium">{title}</p>
-        <p className="text-2xl font-bold text-white mt-0.5">{value}</p>
-        {sub && <p className="text-xs text-gray-500 mt-0.5">{sub}</p>}
+        <p className="text-xs text-slate-500 font-medium">{title}</p>
+        <p className="text-2xl font-bold text-slate-900 mt-0.5">{value}</p>
+        {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
     </div>
   );
@@ -44,14 +43,14 @@ function KpiCard({
 function AvailabilityBar({ label, active, total }: { label: string; active: number; total: number }) {
   const pct = total === 0 ? 0 : Math.round((active / total) * 100);
   return (
-    <div className="mb-4">
-      <div className="flex justify-between text-xs text-gray-400 mb-1">
+    <div className="mb-4 last:mb-0">
+      <div className="flex justify-between text-xs text-slate-600 mb-1.5 font-medium">
         <span>{label}</span>
         <span>{active}/{total} active ({pct}%)</span>
       </div>
-      <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+      <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
         <div
-          className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-700"
+          className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -82,95 +81,110 @@ export default function OverviewTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-400 text-sm animate-pulse">Loading dashboard...</div>
+        <div className="text-slate-500 text-sm animate-pulse flex items-center gap-2">
+          <RefreshCw className="w-4 h-4 animate-spin text-red-600" />
+          Loading dashboard...
+        </div>
       </div>
     );
   }
 
   if (error || !stats) {
     return (
-      <div className="p-6 text-center">
-        <p className="text-red-400 text-sm mb-3">{error || "Failed to load overview"}</p>
-        <button onClick={load} className="text-xs text-gray-400 underline">Retry</button>
+      <div className="p-8 text-center bg-white border border-slate-200 rounded-xl shadow-xs">
+        <p className="text-rose-600 text-sm mb-3 font-medium">{error || "Failed to load overview"}</p>
+        <button onClick={load} className="text-xs text-slate-600 font-semibold underline hover:text-slate-900">Retry</button>
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">Dashboard Overview</h2>
-          <p className="text-xs text-gray-400 mt-0.5">Real-time platform statistics</p>
+          <h2 className="text-xl font-bold text-slate-900">Dashboard Overview</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Real-time platform statistics & core database metrics</p>
         </div>
         <button
           onClick={load}
-          className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white px-3 py-1.5 rounded-lg border border-gray-700 hover:border-gray-500 transition-all"
+          className="flex items-center gap-1.5 text-xs text-slate-700 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-300 font-medium transition-all shadow-2xs"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
           Refresh
         </button>
       </div>
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard title="Total Users" value={stats.totalUsers} icon={<Users className="w-5 h-5 text-blue-400" />} color="bg-blue-500/10" />
-        <KpiCard title="Total Flights" value={stats.totalFlights} sub={`${stats.activeFlights} active`} icon={<Plane className="w-5 h-5 text-purple-400" />} color="bg-purple-500/10" />
-        <KpiCard title="Total Hotels" value={stats.totalHotels} sub={`${stats.activeHotels} active`} icon={<Building2 className="w-5 h-5 text-green-400" />} color="bg-green-500/10" />
-        <KpiCard title="Total Bookings" value={stats.totalBookings} sub={`${stats.confirmedBookings} confirmed`} icon={<BookOpen className="w-5 h-5 text-orange-400" />} color="bg-orange-500/10" />
+        <KpiCard title="Total Users" value={stats.totalUsers} icon={<Users className="w-5 h-5 text-blue-600" />} color="bg-blue-50 border border-blue-100" />
+        <KpiCard title="Total Flights" value={stats.totalFlights} sub={`${stats.activeFlights} active`} icon={<Plane className="w-5 h-5 text-indigo-600" />} color="bg-indigo-50 border border-indigo-100" />
+        <KpiCard title="Total Hotels" value={stats.totalHotels} sub={`${stats.activeHotels} active`} icon={<Building2 className="w-5 h-5 text-emerald-600" />} color="bg-emerald-50 border border-emerald-100" />
+        <KpiCard title="Total Bookings" value={stats.totalBookings} sub={`${stats.confirmedBookings} confirmed`} icon={<BookOpen className="w-5 h-5 text-orange-600" />} color="bg-orange-50 border border-orange-100" />
       </div>
 
       {/* Booking stats row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#1a1d27] border border-green-500/20 rounded-xl p-4 flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
+        <div className="bg-white border border-emerald-200/80 rounded-xl p-4 flex items-center gap-3 shadow-2xs">
+          <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center flex-shrink-0">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          </div>
           <div>
-            <p className="text-xs text-gray-400">Confirmed</p>
-            <p className="text-xl font-bold text-green-400">{stats.confirmedBookings}</p>
+            <p className="text-xs text-slate-500 font-medium">Confirmed</p>
+            <p className="text-xl font-bold text-emerald-700">{stats.confirmedBookings}</p>
           </div>
         </div>
-        <div className="bg-[#1a1d27] border border-red-500/20 rounded-xl p-4 flex items-center gap-3">
-          <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
+        <div className="bg-white border border-rose-200/80 rounded-xl p-4 flex items-center gap-3 shadow-2xs">
+          <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center flex-shrink-0">
+            <XCircle className="w-5 h-5 text-rose-600" />
+          </div>
           <div>
-            <p className="text-xs text-gray-400">Cancelled</p>
-            <p className="text-xl font-bold text-red-400">{stats.cancelledBookings}</p>
+            <p className="text-xs text-slate-500 font-medium">Cancelled</p>
+            <p className="text-xl font-bold text-rose-700">{stats.cancelledBookings}</p>
           </div>
         </div>
-        <div className="bg-[#1a1d27] border border-yellow-500/20 rounded-xl p-4 flex items-center gap-3">
-          <Clock className="w-5 h-5 text-yellow-400 flex-shrink-0" />
+        <div className="bg-white border border-amber-200/80 rounded-xl p-4 flex items-center gap-3 shadow-2xs">
+          <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center flex-shrink-0">
+            <Clock className="w-5 h-5 text-amber-600" />
+          </div>
           <div>
-            <p className="text-xs text-gray-400">Refund Pending</p>
-            <p className="text-xl font-bold text-yellow-400">{stats.refundPendingBookings}</p>
+            <p className="text-xs text-slate-500 font-medium">Refund Pending</p>
+            <p className="text-xl font-bold text-amber-700">{stats.refundPendingBookings}</p>
           </div>
         </div>
-        <div className="bg-[#1a1d27] border border-cyan-500/20 rounded-xl p-4 flex items-center gap-3">
-          <TrendingUp className="w-5 h-5 text-cyan-400 flex-shrink-0" />
+        <div className="bg-white border border-sky-200/80 rounded-xl p-4 flex items-center gap-3 shadow-2xs">
+          <div className="w-10 h-10 rounded-lg bg-sky-50 flex items-center justify-center flex-shrink-0">
+            <TrendingUp className="w-5 h-5 text-sky-600" />
+          </div>
           <div>
-            <p className="text-xs text-gray-400">Refunded</p>
-            <p className="text-xl font-bold text-cyan-400">{stats.refundedBookings}</p>
+            <p className="text-xs text-slate-500 font-medium">Refunded</p>
+            <p className="text-xl font-bold text-sky-700">{stats.refundedBookings}</p>
           </div>
         </div>
       </div>
 
       {/* Availability bars */}
-      <div className="bg-[#1a1d27] border border-gray-800 rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-white mb-4">Inventory Availability</h3>
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+        <h3 className="text-sm font-semibold text-slate-900 mb-4">Inventory Availability</h3>
         <AvailabilityBar label="Flights" active={stats.activeFlights} total={stats.totalFlights} />
         <AvailabilityBar label="Hotels" active={stats.activeHotels} total={stats.totalHotels} />
       </div>
 
       {/* Recent Registrations */}
       {stats.recentRegistrations.length > 0 && (
-        <div className="bg-[#1a1d27] border border-gray-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-3">Recent Registrations</h3>
-          <div className="space-y-2">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+          <h3 className="text-sm font-semibold text-slate-900 mb-3">Recent Registrations</h3>
+          <div className="divide-y divide-slate-100">
             {stats.recentRegistrations.map((u) => (
-              <div key={u.id} className="flex items-center justify-between py-1.5 border-b border-gray-800/50 last:border-0">
+              <div key={u.id} className="flex items-center justify-between py-2.5">
                 <div>
-                  <p className="text-sm text-white font-medium">{u.name}</p>
-                  <p className="text-xs text-gray-500">{u.email}</p>
+                  <p className="text-sm text-slate-900 font-medium">{u.name}</p>
+                  <p className="text-xs text-slate-500">{u.email}</p>
                 </div>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${u.role === 'ROLE_ADMIN' ? 'bg-red-500/20 text-red-400' : 'bg-gray-700 text-gray-300'}`}>
+                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  u.role === 'ROLE_ADMIN' 
+                    ? 'bg-rose-50 text-rose-700 border-rose-200' 
+                    : 'bg-slate-100 text-slate-700 border-slate-200'
+                }`}>
                   {u.role === 'ROLE_ADMIN' ? 'ADMIN' : 'USER'}
                 </span>
               </div>
@@ -181,39 +195,30 @@ export default function OverviewTab() {
 
       {/* Recent Bookings */}
       {stats.recentBookings.length > 0 && (
-        <div className="bg-[#1a1d27] border border-gray-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-3">Recent Bookings</h3>
-          <div className="space-y-2">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+          <h3 className="text-sm font-semibold text-slate-900 mb-3">Recent Bookings</h3>
+          <div className="divide-y divide-slate-100">
             {stats.recentBookings.map((b) => (
-              <div key={b.id} className="flex items-center justify-between py-1.5 border-b border-gray-800/50 last:border-0">
-                <div className="flex items-center gap-2.5">
-                  {b.type === "FLIGHT" ? <Plane className="w-3.5 h-3.5 text-blue-400" /> : <Building2 className="w-3.5 h-3.5 text-green-400" />}
+              <div key={b.id} className="flex items-center justify-between py-2.5">
+                <div className="flex items-center gap-3">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${b.type === "FLIGHT" ? "bg-sky-50 text-sky-600" : "bg-emerald-50 text-emerald-600"}`}>
+                    {b.type === "FLIGHT" ? <Plane className="w-4 h-4" /> : <Building2 className="w-4 h-4" />}
+                  </div>
                   <div>
-                    <p className="text-sm text-white font-medium">{b.entityName}</p>
-                    <p className="text-xs text-gray-500">{b.customerName} · ₹{Number(b.totalPrice).toLocaleString("en-IN")}</p>
+                    <p className="text-sm text-slate-900 font-medium">{b.entityName}</p>
+                    <p className="text-xs text-slate-500">{b.customerName} · ₹{Number(b.totalPrice).toLocaleString("en-IN")}</p>
                   </div>
                 </div>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                  b.status === "CONFIRMED" ? "bg-green-500/20 text-green-400" :
-                  b.status === "CANCELLED" ? "bg-red-500/20 text-red-400" :
-                  "bg-yellow-500/20 text-yellow-400"
+                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                  b.status === "CONFIRMED" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                  b.status === "CANCELLED" ? "bg-rose-50 text-rose-700 border-rose-200" :
+                  "bg-amber-50 text-amber-700 border-amber-200"
                 }`}>{b.status}</span>
               </div>
             ))}
           </div>
         </div>
       )}
-
-      {/* Last Inventory Summary */}
-      {stats.lastInventorySummary && (
-        <div className="bg-[#1a1d27] border border-gray-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-2">Last Inventory Refresh Summary</h3>
-          <pre className="text-xs text-gray-400 overflow-auto">
-            {JSON.stringify(stats.lastInventorySummary, null, 2)}
-          </pre>
-        </div>
-      )}
     </div>
   );
 }
-
