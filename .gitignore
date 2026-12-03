@@ -1,43 +1,31 @@
-HELP.md
+# Maven / Java
 target/
+backend/target
+backend/target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
+# IDEs
+.idea/
 *.iws
 *.iml
 *.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
 .vscode/
+.DS_Store
 
-### Environments & Secrets ###
+# Environments & Secrets
 .env
 .env.*
 !.env.example
 !.env.*.example
 
-### Node ###
+# Node / Next.js
 node_modules/
+frontend/node_modules/
 .next/
+frontend/.next/
+frontend/.next.nosync/
+out/
+frontend/out/
+frontend/tsconfig.tsbuildinfo

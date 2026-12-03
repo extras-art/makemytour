@@ -1,40 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# MakeMyTour — Travel Booking Platform
 
-## Getting Started
+A clean, modular full-stack travel booking platform built with **Spring Boot 3.4.1 (Java 17)**, **MySQL + Flyway**, and **Next.js 15 (App Router, React 19, TypeScript, Tailwind CSS, Redux Toolkit)**.
 
-First, run the development server:
+## Architecture Overview
+
+- `backend/` — Spring Boot REST & SSE API with JWT authentication, Flyway migrations (`V1`–`V8`), dynamic pricing, flight seat selection, hotel search & room selection/upgrades, cancellation & refunds, reviews, and recommendations.
+- `frontend/` — Next.js 15 App Router UI with MakeMyTour styling across Flights, Hotels, My Trips, Admin Tools, and secondary travel service previews.
+
+---
+
+## Docker Deployment
+
+### Prerequisites
+
+- **Docker Desktop** or **Docker Engine**
+- **Docker Compose** (v2 plugin: `docker compose`)
+
+### Configuration
+
+1. Create `.env` from `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Update `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and `JWT_SECRET` in `.env` with strong production values.
+3. **API URL distinction**:
+   - `NEXT_PUBLIC_API_URL` is embedded in the browser bundle at build time and must be a URL reachable from the user's browser (for example `http://localhost:4040` locally, or `https://api.yourdomain.com` in production) — **never** `http://backend:4040`.
+   - Inside Docker, the backend connects to MySQL using the internal Compose hostname `mysql` (`jdbc:mysql://mysql:3306/...`).
+
+### Start the Application
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Check Running Containers
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```bash
+docker compose ps
+```
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+### View Logs
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+```bash
+# All services
+docker compose logs -f
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Individual services
+docker compose logs -f mysql
+docker compose logs -f backend
+docker compose logs -f frontend
+```
 
-## Learn More
+### Stop the Application
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+docker compose down
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+### Rebuild After Code Changes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+docker compose build --no-cache
+docker compose up -d
+```
 
-## Deploy on Vercel
+### Database Persistence
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+MySQL data is stored in the named Docker volume `makemytour_mysql_data`.
+- Container restarts and image rebuilds preserve all database data.
+- `docker compose down` stops containers without deleting the volume.
+- `docker compose down -v` **permanently deletes** the database volume; only use it when an intentional full reset is required.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+### Access
+
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:4040`
+- **Backend Health Check**: `http://localhost:4040/api/health`
+
+---
+
+## Local Non-Docker Development
+
+### Database Setup
+
+1. Ensure MySQL is running on `localhost:3306`.
+2. Configure environment variables from `.env.example` (defaults in `application.properties`: `root` / `root` on `makemytour_v2`).
+3. Flyway automatically applies `V1`–`V8` on startup, and idempotent seeders populate demo flights, seats, hotels, rooms, reviews, and demo accounts (`demo@makemytour.com` / `Demo@123`, `admin@makemytour.com` / `Admin@123`).
+
+### Backend
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## Running Tests
+
+- **Backend**: `cd backend && ./mvnw clean test`
+- **Frontend**: `cd frontend && npx tsc --noEmit && npm run build`
