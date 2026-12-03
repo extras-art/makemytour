@@ -133,6 +133,7 @@ public class HotelBooking {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 20)
     @Builder.Default
     private List<HotelBookingGuest> guests = new ArrayList<>();
 

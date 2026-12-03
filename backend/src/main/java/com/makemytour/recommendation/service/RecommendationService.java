@@ -7,6 +7,9 @@ import com.makemytour.hotel.entity.Hotel;
 import com.makemytour.hotel.entity.HotelRoomType;
 import com.makemytour.hotel.repository.HotelRepository;
 import com.makemytour.pricing.dto.PricingDtos.PriceBreakdownDto;
+import com.makemytour.pricing.entity.HolidayCalendar;
+import com.makemytour.pricing.entity.PricingRule;
+import com.makemytour.pricing.repository.HolidayCalendarRepository;
 import com.makemytour.pricing.service.DynamicPricingService;
 import com.makemytour.recommendation.dto.RecommendationDtos.*;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ public class RecommendationService {
     private final HotelRepository hotelRepository;
     private final FlightRepository flightRepository;
     private final DynamicPricingService dynamicPricingService;
+    private final HolidayCalendarRepository holidayRepository;
 
     private static final List<PopularDestinationDto> POPULAR_DESTINATIONS = List.of(
         PopularDestinationDto.builder()
@@ -95,13 +99,18 @@ public class RecommendationService {
             .toList();
 
         LocalDateTime now = LocalDateTime.now();
+        PricingRule activeRule = dynamicPricingService.getActiveRule();
+        List<HolidayCalendar> allHolidays = activeRule.isForceHolidayMode()
+            ? List.of()
+            : holidayRepository.findAll();
+
         List<RecommendedFlightDto> flights = flightRepository.findAll().stream()
             .filter(f -> f.getAvailableSeats() > 0)
             .filter(f -> f.getCurrentStatus() != FlightStatusEnum.CANCELLED)
             .filter(f -> f.getScheduledDeparture() != null && f.getScheduledDeparture().isAfter(now))
             .sorted(Comparator.comparing(Flight::getScheduledDeparture))
             .limit(8)
-            .map(this::toRecommendedFlight)
+            .map(f -> toRecommendedFlight(f, activeRule, allHolidays))
             .toList();
 
         return RecommendationsResponseDto.builder()
@@ -152,8 +161,12 @@ public class RecommendationService {
         };
     }
 
-    private RecommendedFlightDto toRecommendedFlight(Flight f) {
-        PriceBreakdownDto breakdown = dynamicPricingService.calculateBreakdown(f, "ECONOMY");
+    private RecommendedFlightDto toRecommendedFlight(
+        Flight f,
+        PricingRule rule,
+        List<HolidayCalendar> holidays
+    ) {
+        PriceBreakdownDto breakdown = dynamicPricingService.calculateBreakdown(f, "ECONOMY", rule, holidays);
         return RecommendedFlightDto.builder()
             .id(f.getId())
             .airline(f.getAirline())

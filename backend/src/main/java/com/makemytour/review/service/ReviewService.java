@@ -94,9 +94,15 @@ public class ReviewService {
             eligibilityMsg = "You have an eligible completed booking and can submit a verified review.";
         }
 
+        List<Review> pageContent = paged.getContent();
+        Set<Long> votedIds = (currentUser != null && !pageContent.isEmpty())
+            ? new HashSet<>(helpfulVoteRepository.findVotedReviewIds(
+                pageContent.stream().map(Review::getId).toList(), currentUser.getId()))
+            : Set.of();
+
         return ReviewListResponseDto.builder()
             .summary(summary)
-            .content(paged.getContent().stream().map(r -> toDto(r, currentUser, false)).toList())
+            .content(pageContent.stream().map(r -> toDto(r, currentUser, false, votedIds, Map.of())).toList())
             .page(paged.getNumber())
             .size(paged.getSize())
             .totalElements(paged.getTotalElements())
@@ -277,8 +283,15 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public Page<ReviewDto> searchAdminReviews(String status, int page, int size) {
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 50));
-        return reviewRepository.findForAdminModeration(status, pageable)
-            .map(r -> toDto(r, null, true));
+        Page<Review> paged = reviewRepository.findForAdminModeration(status, pageable);
+        List<Long> ids = paged.getContent().stream().map(Review::getId).toList();
+        Map<Long, Long> reportCounts = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Object[] row : reportRepository.countReportsByReviewIds(ids)) {
+                reportCounts.put((Long) row[0], (Long) row[1]);
+            }
+        }
+        return paged.map(r -> toDto(r, null, true, Set.of(), reportCounts));
     }
 
     @Transactional
@@ -466,7 +479,22 @@ public class ReviewService {
     }
 
     private ReviewDto toDto(Review r, User currentUser, boolean includeReports) {
-        boolean votedByMe = currentUser != null && helpfulVoteRepository.existsByReviewIdAndUserId(r.getId(), currentUser.getId());
+        return toDto(r, currentUser, includeReports, null, null);
+    }
+
+    private ReviewDto toDto(
+        Review r,
+        User currentUser,
+        boolean includeReports,
+        Set<Long> preloadedVotedIds,
+        Map<Long, Long> preloadedReportCounts
+    ) {
+        boolean votedByMe = currentUser != null && (preloadedVotedIds != null
+            ? preloadedVotedIds.contains(r.getId())
+            : helpfulVoteRepository.existsByReviewIdAndUserId(r.getId(), currentUser.getId()));
+        long repCount = !includeReports ? 0L : (preloadedReportCounts != null
+            ? preloadedReportCounts.getOrDefault(r.getId(), 0L)
+            : reportRepository.countByReviewId(r.getId()));
         boolean isOwner = currentUser != null && r.getUser() != null && r.getUser().getId().equals(currentUser.getId());
         String targetLabel = "FLIGHT".equals(r.getTargetType()) && r.getFlight() != null
             ? r.getFlight().getAirline() + " " + r.getFlight().getFlightNumber()
@@ -489,7 +517,7 @@ public class ReviewService {
             .votedHelpfulByMe(votedByMe)
             .owner(isOwner)
             .status(r.getStatus())
-            .reportCount(includeReports ? reportRepository.countByReviewId(r.getId()) : 0L)
+            .reportCount(repCount)
             .createdAt(r.getCreatedAt())
             .updatedAt(r.getUpdatedAt())
             .replies(r.getReplies().stream().map(rep -> toReplyDto(rep, currentUser)).toList())

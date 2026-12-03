@@ -28,6 +28,19 @@ public interface HotelRoomAvailabilityRepository extends JpaRepository<HotelRoom
         @Param("checkOut") LocalDate checkOut
     );
 
+    @Query("""
+        SELECT a FROM HotelRoomAvailability a
+        WHERE a.roomType.id IN :roomTypeIds
+          AND a.availabilityDate >= :checkIn
+          AND a.availabilityDate < :checkOut
+        ORDER BY a.availabilityDate ASC
+        """)
+    List<HotelRoomAvailability> findForStayByRoomIds(
+        @Param("roomTypeIds") List<Long> roomTypeIds,
+        @Param("checkIn") LocalDate checkIn,
+        @Param("checkOut") LocalDate checkOut
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         SELECT a FROM HotelRoomAvailability a

@@ -85,6 +85,7 @@ public class Review {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "review", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 20)
     @OrderBy("createdAt ASC")
     @Builder.Default
     private List<ReviewReply> replies = new ArrayList<>();

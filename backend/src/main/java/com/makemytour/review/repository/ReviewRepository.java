@@ -3,6 +3,7 @@ package com.makemytour.review.repository;
 import com.makemytour.review.entity.Review;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +18,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     List<Review> findByTargetTypeAndHotelIdAndStatus(String targetType, Long hotelId, String status);
 
+    @EntityGraph(attributePaths = {"user", "flight", "hotel"})
     @Query("""
         SELECT r FROM Review r
         WHERE r.targetType = 'FLIGHT'
@@ -30,6 +32,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
         Pageable pageable
     );
 
+    @EntityGraph(attributePaths = {"user", "flight", "hotel"})
     @Query("""
         SELECT r FROM Review r
         WHERE r.targetType = 'HOTEL'
@@ -43,6 +46,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
         Pageable pageable
     );
 
+    @EntityGraph(attributePaths = {"user", "flight", "hotel"})
     @Query("""
         SELECT r FROM Review r
         WHERE (:status IS NULL OR :status = '' OR r.status = :status)

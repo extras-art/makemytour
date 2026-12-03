@@ -297,12 +297,17 @@ public class CancellationRefundService {
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
 
+        long pendingCount = all.stream().filter(r -> r.getStatus() == RefundStatusEnum.PENDING).count();
+        long processingCount = all.stream().filter(r -> r.getStatus() == RefundStatusEnum.PROCESSING).count();
+        long completedCount = all.stream().filter(r -> r.getStatus() == RefundStatusEnum.COMPLETED).count();
+        long failedCount = all.stream().filter(r -> r.getStatus() == RefundStatusEnum.FAILED).count();
+
         return AdminRefundSummaryDto.builder()
             .totalRequests(all.size())
-            .pendingCount(refundRepository.countByStatus(RefundStatusEnum.PENDING))
-            .processingCount(refundRepository.countByStatus(RefundStatusEnum.PROCESSING))
-            .completedCount(refundRepository.countByStatus(RefundStatusEnum.COMPLETED))
-            .failedCount(refundRepository.countByStatus(RefundStatusEnum.FAILED))
+            .pendingCount(pendingCount)
+            .processingCount(processingCount)
+            .completedCount(completedCount)
+            .failedCount(failedCount)
             .totalRefundAmount(totalAmount)
             .build();
     }

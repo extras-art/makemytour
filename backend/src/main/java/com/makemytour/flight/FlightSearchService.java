@@ -3,8 +3,12 @@ package com.makemytour.flight;
 import com.makemytour.common.BadRequestException;
 import com.makemytour.common.ResourceNotFoundException;
 import com.makemytour.pricing.dto.PricingDtos.PriceBreakdownDto;
+import com.makemytour.pricing.entity.HolidayCalendar;
+import com.makemytour.pricing.entity.PricingRule;
+import com.makemytour.pricing.repository.HolidayCalendarRepository;
 import com.makemytour.pricing.service.DynamicPricingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,15 +19,19 @@ public class FlightSearchService {
 
     private final FlightRepository flightRepository;
     private final DynamicPricingService dynamicPricingService;
+    private final HolidayCalendarRepository holidayRepository;
 
     public FlightSearchService(
         FlightRepository flightRepository,
-        DynamicPricingService dynamicPricingService
+        DynamicPricingService dynamicPricingService,
+        HolidayCalendarRepository holidayRepository
     ) {
         this.flightRepository = flightRepository;
         this.dynamicPricingService = dynamicPricingService;
+        this.holidayRepository = holidayRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<FlightSearchResultDto> searchFlights(
         String origin,
         String destination,
@@ -47,21 +55,27 @@ public class FlightSearchService {
 
         String normCabin = dynamicPricingService.normalizeCabin(cabinClass);
         List<Flight> matches = flightRepository.searchInventory(normOrigin, normDest, start, end, passengers);
+        PricingRule activeRule = dynamicPricingService.getActiveRule();
+        List<HolidayCalendar> allHolidays = activeRule.isForceHolidayMode()
+            ? List.of()
+            : holidayRepository.findAll();
 
         return matches.stream()
             .filter(f -> f.getCabinClasses() == null || f.getCabinClasses().contains(normCabin))
-            .map(f -> toSearchDto(f, normCabin))
+            .map(f -> toSearchDto(f, normCabin, activeRule, allHolidays))
             .sorted(buildComparator(sortBy, sortDir))
             .toList();
     }
 
+    @Transactional(readOnly = true)
     public FlightSearchResultDto getFlightById(Long id, String cabinClass) {
         Flight flight = flightRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Flight not found with id: " + id));
         String normCabin = dynamicPricingService.normalizeCabin(cabinClass);
-        return toSearchDto(flight, normCabin);
+        return toSearchDto(flight, normCabin, null, null);
     }
 
+    @Transactional(readOnly = true)
     public List<Map<String, String>> getAvailableAirports() {
         Map<String, String> cityByCode = new TreeMap<>();
         for (Flight f : flightRepository.findAll()) {
@@ -89,8 +103,15 @@ public class FlightSearchService {
         return cmp;
     }
 
-    private FlightSearchResultDto toSearchDto(Flight f, String cabinClass) {
-        PriceBreakdownDto breakdown = dynamicPricingService.calculateBreakdown(f, cabinClass);
+    private FlightSearchResultDto toSearchDto(
+        Flight f,
+        String cabinClass,
+        PricingRule rule,
+        List<HolidayCalendar> holidays
+    ) {
+        PriceBreakdownDto breakdown = rule != null
+            ? dynamicPricingService.calculateBreakdown(f, cabinClass, rule, holidays)
+            : dynamicPricingService.calculateBreakdown(f, cabinClass);
         String reason = breakdown.getFactors().isEmpty()
             ? "Normal demand"
             : breakdown.getFactors().get(0).getReason();

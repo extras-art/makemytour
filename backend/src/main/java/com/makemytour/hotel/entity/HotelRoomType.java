@@ -69,11 +69,13 @@ public class HotelRoomType {
     private String roomView = "City View";
 
     @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 25)
     @OrderBy("displayOrder ASC")
     @Builder.Default
     private List<HotelRoomImage> roomImages = new ArrayList<>();
 
     @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 25)
     @Builder.Default
     private List<HotelRoomAmenity> roomAmenities = new ArrayList<>();
 

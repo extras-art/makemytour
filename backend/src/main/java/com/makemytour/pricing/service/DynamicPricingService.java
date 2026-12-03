@@ -69,6 +69,18 @@ public class DynamicPricingService {
 
     public PriceBreakdownDto calculateBreakdown(Flight flight, String cabinClass) {
         PricingRule rule = getActiveRule();
+        List<HolidayCalendar> holidays = ( !rule.isForceHolidayMode() && flight.getScheduledDeparture() != null )
+            ? holidayRepository.findActiveHolidaysOn(flight.getScheduledDeparture().toLocalDate())
+            : List.of();
+        return calculateBreakdown(flight, cabinClass, rule, holidays);
+    }
+
+    public PriceBreakdownDto calculateBreakdown(
+        Flight flight,
+        String cabinClass,
+        PricingRule rule,
+        List<HolidayCalendar> holidaysOnDate
+    ) {
         String normCabin = normalizeCabin(cabinClass);
         BigDecimal baseFare = flight.getBasePrice().multiply(cabinMultiplier(normCabin)).setScale(2, RoundingMode.HALF_UP);
 
@@ -80,13 +92,16 @@ public class DynamicPricingService {
         if (rule.isForceHolidayMode()) {
             seasonalMult = rule.getHolidayMultiplier();
             seasonalReason = "Holiday pricing scenario active";
-        } else if (flight.getScheduledDeparture() != null) {
+        } else if (flight.getScheduledDeparture() != null && holidaysOnDate != null) {
             LocalDate depDate = flight.getScheduledDeparture().toLocalDate();
-            List<HolidayCalendar> holidays = holidayRepository.findActiveHolidaysOn(depDate);
-            if (!holidays.isEmpty()) {
-                HolidayCalendar h = holidays.get(0);
-                seasonalMult = h.getMultiplier() != null ? h.getMultiplier() : rule.getHolidayMultiplier();
-                seasonalReason = h.getHolidayName() + " travel period";
+            for (HolidayCalendar h : holidaysOnDate) {
+                if (h.isActive()
+                    && (h.getStartDate() == null || !depDate.isBefore(h.getStartDate()))
+                    && (h.getEndDate() == null || !depDate.isAfter(h.getEndDate()))) {
+                    seasonalMult = h.getMultiplier() != null ? h.getMultiplier() : rule.getHolidayMultiplier();
+                    seasonalReason = h.getHolidayName() + " travel period";
+                    break;
+                }
             }
         }
         if (seasonalMult.compareTo(BigDecimal.ONE) > 0) {

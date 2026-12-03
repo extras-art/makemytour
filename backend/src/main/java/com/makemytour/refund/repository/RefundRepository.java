@@ -4,6 +4,7 @@ import com.makemytour.refund.entity.Refund;
 import com.makemytour.refund.enums.RefundStatusEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +17,7 @@ public interface RefundRepository extends JpaRepository<Refund, Long> {
     List<Refund> findByBookingIdOrderByInitiatedAtDesc(Long bookingId);
     long countByStatus(RefundStatusEnum status);
 
+    @EntityGraph(attributePaths = {"booking", "booking.flight", "user", "cancellationRequest"})
     @Query("""
         SELECT r FROM Refund r
         JOIN r.booking b

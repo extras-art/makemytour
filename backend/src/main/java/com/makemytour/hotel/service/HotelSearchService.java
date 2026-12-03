@@ -82,6 +82,15 @@ public class HotelSearchService {
             destination != null ? destination.trim() : null
         );
 
+        List<Long> allCandidateRoomIds = candidates.stream()
+            .flatMap(h -> h.getRoomTypes().stream())
+            .filter(HotelRoomType::isActive)
+            .map(HotelRoomType::getId)
+            .toList();
+        Map<Long, List<HotelRoomAvailability>> availByRoom = batchFetchAvailability(
+            allCandidateRoomIds, checkIn, checkOut
+        );
+
         List<HotelSearchResultDto> results = new ArrayList<>();
         for (Hotel h : candidates) {
             if (propertyType != null && !propertyType.isBlank()
@@ -114,7 +123,7 @@ public class HotelSearchService {
                 .filter(HotelRoomType::isActive)
                 .filter(rt -> !Boolean.TRUE.equals(breakfastIncluded) || rt.isBreakfastIncluded())
                 .filter(rt -> fitsGuests(rt, rooms, adults, children))
-                .map(rt -> toRoomTypeDto(rt, h, checkIn, checkOut, nights, rooms))
+                .map(rt -> toRoomTypeDto(rt, h, checkIn, checkOut, nights, rooms, availByRoom.get(rt.getId())))
                 .filter(RoomTypeDto::isBookable)
                 .sorted(Comparator.comparing(RoomTypeDto::getEffectivePricePerNight))
                 .toList();
@@ -193,9 +202,15 @@ public class HotelSearchService {
             .filter(Hotel::isActive)
             .orElseThrow(() -> new ResourceNotFoundException("Hotel not found: " + hotelId));
 
-        List<RoomTypeDto> roomDtos = h.getRoomTypes().stream()
+        List<HotelRoomType> activeRooms = h.getRoomTypes().stream()
             .filter(HotelRoomType::isActive)
-            .map(rt -> toRoomTypeDto(rt, h, checkIn, checkOut, nights, rooms))
+            .toList();
+        Map<Long, List<HotelRoomAvailability>> availByRoom = batchFetchAvailability(
+            activeRooms.stream().map(HotelRoomType::getId).toList(), checkIn, checkOut
+        );
+
+        List<RoomTypeDto> roomDtos = activeRooms.stream()
+            .map(rt -> toRoomTypeDto(rt, h, checkIn, checkOut, nights, rooms, availByRoom.get(rt.getId())))
             .sorted(Comparator.comparing(RoomTypeDto::getPricePerNight))
             .toList();
 
@@ -238,8 +253,12 @@ public class HotelSearchService {
         Hotel h = hotelRepository.findById(hotelId)
             .filter(Hotel::isActive)
             .orElseThrow(() -> new ResourceNotFoundException("Hotel not found: " + hotelId));
-        return roomTypeRepository.findByHotelIdAndActiveTrueOrderByPricePerNightAsc(hotelId).stream()
-            .map(rt -> toRoomTypeDto(rt, h, checkIn, checkOut, nights, rooms))
+        List<HotelRoomType> activeRooms = roomTypeRepository.findByHotelIdAndActiveTrueOrderByPricePerNightAsc(hotelId);
+        Map<Long, List<HotelRoomAvailability>> availByRoom = batchFetchAvailability(
+            activeRooms.stream().map(HotelRoomType::getId).toList(), checkIn, checkOut
+        );
+        return activeRooms.stream()
+            .map(rt -> toRoomTypeDto(rt, h, checkIn, checkOut, nights, rooms, availByRoom.get(rt.getId())))
             .toList();
     }
 
@@ -276,7 +295,13 @@ public class HotelSearchService {
 
     public int computeMinAvailableRooms(HotelRoomType rt, LocalDate checkIn, LocalDate checkOut, int nights) {
         List<HotelRoomAvailability> rows = availabilityRepository.findForStay(rt.getId(), checkIn, checkOut);
-        if (rows.isEmpty()) {
+        return computeMinAvailableRoomsFromRows(rt, checkIn, nights, rows);
+    }
+
+    private int computeMinAvailableRoomsFromRows(
+        HotelRoomType rt, LocalDate checkIn, int nights, List<HotelRoomAvailability> rows
+    ) {
+        if (rows == null || rows.isEmpty()) {
             return rt.getTotalInventory();
         }
         Map<LocalDate, Integer> map = new HashMap<>();
@@ -292,6 +317,20 @@ public class HotelSearchService {
         return min == Integer.MAX_VALUE ? 0 : Math.max(0, min);
     }
 
+    private Map<Long, List<HotelRoomAvailability>> batchFetchAvailability(
+        List<Long> roomTypeIds, LocalDate checkIn, LocalDate checkOut
+    ) {
+        if (roomTypeIds == null || roomTypeIds.isEmpty()) {
+            return Map.of();
+        }
+        List<HotelRoomAvailability> rows = availabilityRepository.findForStayByRoomIds(roomTypeIds, checkIn, checkOut);
+        Map<Long, List<HotelRoomAvailability>> grouped = new HashMap<>();
+        for (HotelRoomAvailability row : rows) {
+            grouped.computeIfAbsent(row.getRoomType().getId(), k -> new ArrayList<>()).add(row);
+        }
+        return grouped;
+    }
+
     public BigDecimal gstRateForNightlyRate(BigDecimal effectiveNightly) {
         return effectiveNightly.compareTo(new BigDecimal("7500.00")) > 0
             ? new BigDecimal("18.00")
@@ -299,9 +338,12 @@ public class HotelSearchService {
     }
 
     private RoomTypeDto toRoomTypeDto(
-        HotelRoomType rt, Hotel h, LocalDate checkIn, LocalDate checkOut, int nights, int rooms
+        HotelRoomType rt, Hotel h, LocalDate checkIn, LocalDate checkOut, int nights, int rooms,
+        List<HotelRoomAvailability> prefetchedRows
     ) {
-        int minAvail = computeMinAvailableRooms(rt, checkIn, checkOut, nights);
+        int minAvail = prefetchedRows != null
+            ? computeMinAvailableRoomsFromRows(rt, checkIn, nights, prefetchedRows)
+            : computeMinAvailableRoomsFromRows(rt, checkIn, nights, List.of());
         BigDecimal offerPct = h.getOfferDiscountPercent() != null ? h.getOfferDiscountPercent() : BigDecimal.ZERO;
         BigDecimal nightDiscount = rt.getPricePerNight()
             .multiply(offerPct)
