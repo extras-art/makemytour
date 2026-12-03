@@ -1,0 +1,60 @@
+package com.makemytour.hotel.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "hotel_room_types")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class HotelRoomType {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "hotel_id", nullable = false)
+    private Hotel hotel;
+
+    @Column(name = "room_name", nullable = false, length = 120)
+    private String roomName;
+
+    @Column(nullable = false, length = 500)
+    private String description;
+
+    @Column(name = "max_adults", nullable = false)
+    private int maxAdults;
+
+    @Column(name = "max_children", nullable = false)
+    private int maxChildren;
+
+    @Column(name = "bed_configuration", nullable = false, length = 100)
+    private String bedConfiguration;
+
+    @Column(name = "meal_plan", nullable = false, length = 100)
+    private String mealPlan;
+
+    @Column(name = "breakfast_included", nullable = false)
+    private boolean breakfastIncluded;
+
+    @Column(name = "price_per_night", nullable = false, precision = 10, scale = 2)
+    private BigDecimal pricePerNight;
+
+    @Column(name = "total_inventory", nullable = false)
+    private int totalInventory;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean active = true;
+}

@@ -1,40 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# MakeMyTour — Travel Booking Platform (Increment 1: Live Flight Status)
 
-## Getting Started
+A clean, modular full-stack travel booking platform built with **Spring Boot 3.4.1 (Java 17)**, **MySQL + Flyway**, and **Next.js 15 (App Router, React 19, TypeScript, Tailwind CSS, Redux Toolkit)**.
 
-First, run the development server:
+## Architecture Overview
 
+- `backend/` — Spring Boot REST API with JWT authentication, Flyway migrations, deterministic flight simulator, multi-flight tracking, and notification persistence.
+- `frontend/` — Next.js 15 App Router UI with clean MakeMyTrip-inspired travel booking design and `/flight-status` live tracking dashboard.
+
+## Database Setup
+
+The backend uses a fresh MySQL schema (`makemytour_v2`) by default so any existing database is preserved.
+
+1. Ensure MySQL is running on `localhost:3306`.
+2. Configure environment variables from `.env.example` (or use defaults `root`/`root` for local development):
+   - `DB_URL=jdbc:mysql://localhost:3306/makemytour_v2?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata`
+   - `DB_USERNAME=root`
+   - `DB_PASSWORD=root`
+   - `JWT_SECRET=<your-256-bit-secret>`
+   - `CORS_ALLOWED_ORIGINS=http://localhost:3000`
+3. Flyway automatically applies `backend/src/main/resources/db/migration/V1__init_schema.sql` on startup, and `DataSeeder` seeds the 5 demo flights (`AI101`, `6E301`, `UK801`, `SG405`, `AI202`) and demo accounts (`demo@makemytour.com` / `Demo@123`, `admin@makemytour.com` / `Admin@123`).
+
+## Running the Application
+
+### Backend
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd backend
+./mvnw spring-boot:run
 ```
+Runs on `http://localhost:4040`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Runs on `http://localhost:3000`.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Running Tests
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
-
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
-
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+- **Backend**: `cd backend && ./mvnw clean test`
+- **Frontend**: `cd frontend && npx tsc --noEmit && npm run build`
