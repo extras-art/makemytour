@@ -74,6 +74,32 @@ const bookingSlice = createSlice({
       state.contactPhone = action.payload.contactPhone;
       state.passengers = action.payload.passengers;
     },
+    assignPassengerSeat: (
+      state,
+      action: PayloadAction<{
+        passengerIndex: number;
+        seatId: number | null;
+        seatNumber: string | null;
+        seatCategory: string | null;
+        seatCharge: number;
+      }>
+    ) => {
+      const p = state.passengers[action.payload.passengerIndex];
+      if (p) {
+        p.seatId = action.payload.seatId;
+        p.seatNumber = action.payload.seatNumber;
+        p.seatCategory = action.payload.seatCategory;
+        p.seatCharge = action.payload.seatCharge;
+      }
+    },
+    clearAllPassengerSeats: (state) => {
+      state.passengers.forEach((p) => {
+        p.seatId = null;
+        p.seatNumber = null;
+        p.seatCategory = null;
+        p.seatCharge = 0;
+      });
+    },
     clearBookingDraft: () => initialState,
   },
 });
@@ -83,6 +109,8 @@ export const {
   setLockCode,
   setCouponCode,
   setPassengerDetails,
+  assignPassengerSeat,
+  clearAllPassengerSeats,
   clearBookingDraft,
 } = bookingSlice.actions;
 

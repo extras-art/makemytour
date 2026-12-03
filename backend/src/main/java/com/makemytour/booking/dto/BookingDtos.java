@@ -26,6 +26,8 @@ public class BookingDtos {
 
         @NotBlank(message = "Gender is required")
         private String gender;
+
+        private Long seatId;
     }
 
     @Data
@@ -37,6 +39,7 @@ public class BookingDtos {
         private int passengerCount = 1;
         private String lockCode;
         private String couponCode;
+        private List<Long> seatIds;
     }
 
     @Data
@@ -71,6 +74,7 @@ public class BookingDtos {
         private BigDecimal convenienceFee;
         private BigDecimal gstRatePercent;
         private BigDecimal gstAmount;
+        private BigDecimal seatChargesTotal;
         private BigDecimal totalPayable;
     }
 
@@ -116,6 +120,10 @@ public class BookingDtos {
         private String gender;
         private BigDecimal allocatedFare;
         private String passengerStatus;
+        private Long seatId;
+        private String seatNumber;
+        private String seatCategory;
+        private BigDecimal seatCharge;
     }
 
     @Data
@@ -150,6 +158,7 @@ public class BookingDtos {
         private BigDecimal passengerServiceFee;
         private BigDecimal convenienceFee;
         private BigDecimal gstAmount;
+        private BigDecimal seatChargesTotal;
         private BigDecimal totalPayable;
         private String paymentMethod;
         private String paymentStatus;
@@ -188,6 +197,7 @@ public class BookingDtos {
         private BigDecimal passengerServiceFee;
         private BigDecimal convenienceFee;
         private BigDecimal taxes;
+        private BigDecimal seatChargesTotal;
         private BigDecimal totalPaid;
         private String paymentMethod;
         private String paymentStatus;

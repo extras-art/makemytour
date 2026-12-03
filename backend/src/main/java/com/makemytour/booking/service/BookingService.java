@@ -13,6 +13,8 @@ import com.makemytour.pricing.entity.PricingRule;
 import com.makemytour.pricing.repository.PriceFreezeRepository;
 import com.makemytour.pricing.service.DynamicPricingService;
 import com.makemytour.pricing.service.PriceFreezeService;
+import com.makemytour.seat.entity.FlightSeat;
+import com.makemytour.seat.service.SeatService;
 import com.makemytour.user.User;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -34,6 +36,7 @@ public class BookingService {
     private final DynamicPricingService pricingService;
     private final PriceFreezeService priceFreezeService;
     private final PriceFreezeRepository priceFreezeRepository;
+    private final SeatService seatService;
 
     public BookingService(
         FlightRepository flightRepository,
@@ -42,7 +45,8 @@ public class BookingService {
         CouponRepository couponRepository,
         DynamicPricingService pricingService,
         PriceFreezeService priceFreezeService,
-        PriceFreezeRepository priceFreezeRepository
+        PriceFreezeRepository priceFreezeRepository,
+        SeatService seatService
     ) {
         this.flightRepository = flightRepository;
         this.bookingRepository = bookingRepository;
@@ -51,6 +55,7 @@ public class BookingService {
         this.pricingService = pricingService;
         this.priceFreezeService = priceFreezeService;
         this.priceFreezeRepository = priceFreezeRepository;
+        this.seatService = seatService;
     }
 
     public List<CouponDto> listActiveCoupons() {
@@ -82,7 +87,16 @@ public class BookingService {
             );
         }
 
-        return computeFareSummary(flight, normCabin, req.getPassengerCount(), freeze, req.getCouponCode());
+        BigDecimal seatCharges = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        if (req.getSeatIds() != null && !req.getSeatIds().isEmpty()) {
+            var seatVal = seatService.validateSelection(flight.getId(), req.getSeatIds(), guestSessionId);
+            if (!seatVal.isValid()) {
+                throw new BadRequestException(seatVal.getMessage());
+            }
+            seatCharges = seatVal.getTotalSeatCharges();
+        }
+
+        return computeFareSummary(flight, normCabin, req.getPassengerCount(), freeze, req.getCouponCode(), seatCharges);
     }
 
     @Transactional
@@ -107,7 +121,17 @@ public class BookingService {
             );
         }
 
-        FareSummaryDto summary = computeFareSummary(flight, normCabin, paxCount, freeze, req.getCouponCode());
+        List<Long> requestedSeatIds = req.getPassengers().stream()
+            .map(PassengerInput::getSeatId)
+            .filter(java.util.Objects::nonNull)
+            .toList();
+        var lockedSeats = seatService.lockSeatsForBooking(flight.getId(), requestedSeatIds, guestSessionId);
+        BigDecimal seatChargesTotal = lockedSeats.values().stream()
+            .map(FlightSeat::getPrice)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(2, RoundingMode.HALF_UP);
+
+        FareSummaryDto summary = computeFareSummary(flight, normCabin, paxCount, freeze, req.getCouponCode(), seatChargesTotal);
 
         String bookingRef = "MMT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         String invoiceNo = "INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
@@ -129,6 +153,7 @@ public class BookingService {
             .passengerServiceFee(summary.getPassengerServiceFee())
             .convenienceFee(summary.getConvenienceFee())
             .gstAmount(summary.getGstAmount())
+            .seatChargesTotal(summary.getSeatChargesTotal())
             .totalPayable(summary.getTotalPayable())
             .contactEmail(req.getContactEmail().trim())
             .contactPhone(req.getContactPhone().trim())
@@ -143,6 +168,7 @@ public class BookingService {
         for (int i = 0; i < req.getPassengers().size(); i++) {
             PassengerInput p = req.getPassengers().get(i);
             BigDecimal allocated = (i == 0) ? perPax.add(remainder) : perPax;
+            FlightSeat assignedSeat = p.getSeatId() != null ? lockedSeats.get(p.getSeatId()) : null;
             booking.getPassengers().add(BookingPassenger.builder()
                 .booking(booking)
                 .fullName(p.getFullName().trim())
@@ -150,6 +176,10 @@ public class BookingService {
                 .gender(p.getGender().trim().toUpperCase())
                 .allocatedFare(allocated)
                 .passengerStatus("ACTIVE")
+                .seatId(assignedSeat != null ? assignedSeat.getId() : null)
+                .seatNumber(assignedSeat != null ? assignedSeat.getSeatNumber() : null)
+                .seatCategory(assignedSeat != null ? assignedSeat.getSeatCategory() : null)
+                .seatCharge(assignedSeat != null ? assignedSeat.getPrice() : BigDecimal.ZERO)
                 .build());
         }
 
@@ -178,7 +208,13 @@ public class BookingService {
         String outcome = req.getOutcome().trim().toUpperCase();
         String payRef = "PAY-" + UUID.randomUUID().toString().substring(0, 10).toUpperCase();
 
+        List<Long> assignedSeatIds = booking.getPassengers().stream()
+            .map(BookingPassenger::getSeatId)
+            .filter(java.util.Objects::nonNull)
+            .toList();
+
         if (!"SUCCESS".equals(outcome)) {
+            seatService.releaseSeatsOnPaymentFailure(booking.getFlight().getId(), assignedSeatIds, guestSessionId);
             String failStatus = "CANCELLED".equals(outcome) ? "CANCELLED" : "FAILED";
             booking.setBookingStatus(failStatus);
             bookingRepository.save(booking);
@@ -215,6 +251,8 @@ public class BookingService {
         lockedFlight.setAvailableSeats(lockedFlight.getAvailableSeats() - booking.getPassengerCount());
         lockedFlight.setSearchCount(lockedFlight.getSearchCount() + booking.getPassengerCount());
         flightRepository.save(lockedFlight);
+
+        seatService.confirmSeatsOnPaymentSuccess(booking.getFlight().getId(), assignedSeatIds, guestSessionId);
 
         if (booking.getPriceFreeze() != null) {
             PriceFreeze pf = booking.getPriceFreeze();
@@ -280,9 +318,16 @@ public class BookingService {
             .cabinClass(booking.getCabinClass())
             .passengers(booking.getPassengers().stream()
                 .map(p -> PassengerDto.builder()
+                    .id(p.getId())
                     .fullName(p.getFullName())
                     .age(p.getAge())
                     .gender(p.getGender())
+                    .allocatedFare(p.getAllocatedFare())
+                    .passengerStatus(p.getPassengerStatus())
+                    .seatId(p.getSeatId())
+                    .seatNumber(p.getSeatNumber())
+                    .seatCategory(p.getSeatCategory())
+                    .seatCharge(p.getSeatCharge())
                     .build())
                 .toList())
             .contactEmail(booking.getContactEmail())
@@ -295,6 +340,7 @@ public class BookingService {
             .passengerServiceFee(booking.getPassengerServiceFee())
             .convenienceFee(booking.getConvenienceFee())
             .taxes(booking.getGstAmount())
+            .seatChargesTotal(booking.getSeatChargesTotal())
             .totalPaid(booking.getTotalPayable())
             .paymentMethod(pay != null ? pay.getPaymentMethod() : "SIMULATED")
             .paymentStatus(pay != null ? pay.getPaymentStatus() : "SUCCESS")
@@ -303,7 +349,7 @@ public class BookingService {
     }
 
     private FareSummaryDto computeFareSummary(
-        Flight flight, String cabinClass, int paxCount, PriceFreeze freeze, String rawCouponCode
+        Flight flight, String cabinClass, int paxCount, PriceFreeze freeze, String rawCouponCode, BigDecimal seatChargesTotal
     ) {
         PricingRule rule = pricingService.getActiveRule();
         PriceBreakdownDto breakdown = pricingService.calculateBreakdown(flight, cabinClass);
@@ -345,10 +391,12 @@ public class BookingService {
         BigDecimal gstAmount = taxableAmount.multiply(rule.getGstRatePercent())
             .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
+        BigDecimal safeSeatCharges = seatChargesTotal != null ? seatChargesTotal.setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         BigDecimal totalPayable = subtotal.subtract(discount)
             .add(psf)
             .add(convFee)
             .add(gstAmount)
+            .add(safeSeatCharges)
             .setScale(2, RoundingMode.HALF_UP);
 
         return FareSummaryDto.builder()
@@ -378,6 +426,7 @@ public class BookingService {
             .convenienceFee(convFee)
             .gstRatePercent(rule.getGstRatePercent())
             .gstAmount(gstAmount)
+            .seatChargesTotal(safeSeatCharges)
             .totalPayable(totalPayable)
             .build();
     }
@@ -422,6 +471,7 @@ public class BookingService {
             .passengerServiceFee(b.getPassengerServiceFee())
             .convenienceFee(b.getConvenienceFee())
             .gstAmount(b.getGstAmount())
+            .seatChargesTotal(b.getSeatChargesTotal())
             .totalPayable(b.getTotalPayable())
             .paymentMethod(pay != null ? pay.getPaymentMethod() : null)
             .paymentStatus(pay != null ? pay.getPaymentStatus() : null)
@@ -435,6 +485,10 @@ public class BookingService {
                     .gender(p.getGender())
                     .allocatedFare(p.getAllocatedFare())
                     .passengerStatus(p.getPassengerStatus())
+                    .seatId(p.getSeatId())
+                    .seatNumber(p.getSeatNumber())
+                    .seatCategory(p.getSeatCategory())
+                    .seatCharge(p.getSeatCharge())
                     .build())
                 .toList())
             .build();

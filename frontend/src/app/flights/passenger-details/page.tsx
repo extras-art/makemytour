@@ -89,7 +89,7 @@ export default function PassengerDetailsPage() {
         passengers,
       })
     );
-    router.push("/flights/billing");
+    router.push("/flights/seat-selection");
   };
 
   return (
@@ -224,7 +224,7 @@ export default function PassengerDetailsPage() {
               type="submit"
               className="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
-              <span>Continue to Billing</span>
+              <span>Continue to Seat Selection</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

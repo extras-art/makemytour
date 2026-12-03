@@ -78,6 +78,10 @@ public class FlightBooking {
     @Column(name = "gst_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal gstAmount;
 
+    @Column(name = "seat_charges_total", nullable = false, precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal seatChargesTotal = BigDecimal.ZERO;
+
     @Column(name = "total_payable", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPayable;
 

@@ -121,6 +121,11 @@ export default function BookingConfirmationPage() {
                     <div key={idx} className="px-4 py-2.5 flex justify-between">
                       <span className="font-semibold text-slate-800">
                         {idx + 1}. {p.fullName}
+                        {p.seatNumber && (
+                          <span className="ml-2 px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[11px] font-bold">
+                            Seat {p.seatNumber}
+                          </span>
+                        )}
                       </span>
                       <span className="text-slate-500">
                         {p.age} yrs • {p.gender}
@@ -189,6 +194,14 @@ export default function BookingConfirmationPage() {
                       ₹{Number(invoice.taxes).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                     </span>
                   </div>
+                  {Number(invoice.seatChargesTotal || 0) > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Seat Selection Charges</span>
+                      <span className="font-semibold text-slate-900">
+                        ₹{Number(invoice.seatChargesTotal).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between pt-3 border-t border-slate-200 text-base font-extrabold text-slate-900">
                     <span>Total Paid ({invoice.paymentMethod})</span>
                     <span className="text-blue-600">

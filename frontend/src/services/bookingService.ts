@@ -18,6 +18,7 @@ export const previewBookingFare = async (payload: {
   passengerCount: number;
   lockCode?: string | null;
   couponCode?: string | null;
+  seatIds?: number[];
 }): Promise<FareSummaryDto> => {
   const res = await api.post<FareSummaryDto>("/api/bookings/preview", payload);
   return res.data;

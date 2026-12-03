@@ -42,6 +42,10 @@ export default function BillingPage() {
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const seatIds = draft.passengers
+    .map((p) => p.seatId)
+    .filter((id): id is number => Boolean(id));
+
   const loadPreview = useCallback(
     async (couponToApply?: string | null, lockToUse?: string | null) => {
       if (!draft.flightId) return;
@@ -54,6 +58,7 @@ export default function BillingPage() {
           passengerCount: draft.passengerCount,
           lockCode: lockToUse !== undefined ? lockToUse : draft.lockCode,
           couponCode: couponToApply !== undefined ? couponToApply : draft.couponCode,
+          seatIds,
         });
         setSummary(res);
       } catch (err: any) {
@@ -69,6 +74,7 @@ export default function BillingPage() {
               passengerCount: draft.passengerCount,
               lockCode: null,
               couponCode: couponToApply !== undefined ? couponToApply : draft.couponCode,
+              seatIds,
             });
             setSummary(fresh);
           } catch (innerErr: any) {
@@ -81,7 +87,7 @@ export default function BillingPage() {
         setLoading(false);
       }
     },
-    [draft.flightId, draft.cabinClass, draft.passengerCount, draft.lockCode, draft.couponCode, dispatch]
+    [draft.flightId, draft.cabinClass, draft.passengerCount, draft.lockCode, draft.couponCode, seatIds.join(","), dispatch]
   );
 
   useEffect(() => {
@@ -448,6 +454,15 @@ export default function BillingPage() {
                         ₹{Number(summary.gstAmount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                       </span>
                     </div>
+
+                    {Number(summary.seatChargesTotal || 0) > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Seat Selection Charges</span>
+                        <span className="font-semibold text-slate-900">
+                          ₹{Number(summary.seatChargesTotal).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="flex justify-between pt-3 border-t border-slate-200 text-base font-extrabold text-slate-900">
                       <span>Total Payable</span>

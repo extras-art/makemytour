@@ -173,6 +173,10 @@ export interface PassengerInput {
   gender: string;
   allocatedFare?: number;
   passengerStatus?: string;
+  seatId?: number | null;
+  seatNumber?: string | null;
+  seatCategory?: string | null;
+  seatCharge?: number;
 }
 
 export interface FareSummaryDto {
@@ -202,6 +206,7 @@ export interface FareSummaryDto {
   convenienceFee: number;
   gstRatePercent: number;
   gstAmount: number;
+  seatChargesTotal?: number;
   totalPayable: number;
 }
 
@@ -231,6 +236,7 @@ export interface BookingResponseDto {
   passengerServiceFee: number;
   convenienceFee: number;
   gstAmount: number;
+  seatChargesTotal?: number;
   totalPayable: number;
   paymentMethod: string | null;
   paymentStatus: string | null;
@@ -261,6 +267,7 @@ export interface InvoiceDto {
   passengerServiceFee: number;
   convenienceFee: number;
   taxes: number;
+  seatChargesTotal?: number;
   totalPaid: number;
   paymentMethod: string;
   paymentStatus: string;
@@ -700,4 +707,45 @@ export interface RecommendationsResponseDto {
   hotels: RecommendedHotelDto[];
   destinations: PopularDestinationDto[];
   flights: RecommendedFlightDto[];
+}
+
+export interface SeatDto {
+  id: number;
+  seatNumber: string;
+  rowNumber: number;
+  seatLetter: string;
+  cabinClass: string;
+  seatCategory: string;
+  positionType: string;
+  price: number;
+  exitRow: boolean;
+  nonReclining: boolean;
+  status: "AVAILABLE" | "OCCUPIED" | "BLOCKED" | "HELD";
+  heldByCurrentSession: boolean;
+  holdExpiresAt: string | null;
+  matchesPreference: boolean;
+}
+
+export interface SeatMapResponseDto {
+  flightId: number;
+  flightNumber: string;
+  airline: string;
+  originCode: string;
+  destinationCode: string;
+  aircraftName: string;
+  layoutCode: string;
+  cabinConfig: string;
+  totalRows: number;
+  availableCount: number;
+  occupiedCount: number;
+  savedPreference: string;
+  seats: SeatDto[];
+}
+
+export interface SeatSelectionValidationDto {
+  valid: boolean;
+  unavailableSeatIds: number[];
+  selectedSeats: SeatDto[];
+  totalSeatCharges: number;
+  message: string;
 }

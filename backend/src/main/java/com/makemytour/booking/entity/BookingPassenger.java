@@ -40,4 +40,17 @@ public class BookingPassenger {
     @Column(name = "passenger_status", nullable = false, length = 24)
     @Builder.Default
     private String passengerStatus = "ACTIVE";
+
+    @Column(name = "seat_id")
+    private Long seatId;
+
+    @Column(name = "seat_number", length = 10)
+    private String seatNumber;
+
+    @Column(name = "seat_category", length = 40)
+    private String seatCategory;
+
+    @Column(name = "seat_charge", nullable = false, precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal seatCharge = BigDecimal.ZERO;
 }
