@@ -15,7 +15,9 @@ import org.springframework.web.context.request.async.AsyncRequestNotUsableExcept
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -78,6 +80,47 @@ class RuntimeFixesVerificationTest {
                 .accept(MediaType.TEXT_EVENT_STREAM))
             .andExpect(status().isOk())
             .andExpect(request().asyncStarted());
+    }
+
+    @Test
+    void corsPreflightAllowsVercelOriginsAndRejectsInvalidCredentials() throws Exception {
+        String previewOrigin = "https://makemytour-44nf4eo9q-extrasvj123-1227s-projects.vercel.app";
+        String prodOrigin = "https://makemytour-one.vercel.app";
+        String branchOrigin = "https://makemytour-git-main-extrasvj123-1227s-projects.vercel.app";
+
+        for (String origin : new String[]{previewOrigin, prodOrigin, branchOrigin}) {
+            mockMvc.perform(options("/api/auth/login")
+                    .header("Origin", origin)
+                    .header("Access-Control-Request-Method", "POST")
+                    .header("Access-Control-Request-Headers", "Content-Type,Authorization,Origin"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", origin))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+
+            mockMvc.perform(options("/api/recommendations")
+                    .header("Origin", origin)
+                    .header("Access-Control-Request-Method", "GET")
+                    .header("Access-Control-Request-Headers", "Accept,Origin"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", origin));
+        }
+
+        mockMvc.perform(get("/api/recommendations")
+                .header("Origin", previewOrigin))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Access-Control-Allow-Origin", previewOrigin));
+
+        mockMvc.perform(post("/api/auth/login")
+                .header("Origin", previewOrigin)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"demo@makemytour.com\",\"password\":\"WrongPassword!\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(header().string("Access-Control-Allow-Origin", previewOrigin));
+
+        mockMvc.perform(get("/api/bookings/my")
+                .header("Origin", previewOrigin))
+            .andExpect(status().isForbidden())
+            .andExpect(header().string("Access-Control-Allow-Origin", previewOrigin));
     }
 
     @Test
