@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.next.nosync/
+out/
+.git/
+.gitignore
+.idea/
+.vscode/
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
