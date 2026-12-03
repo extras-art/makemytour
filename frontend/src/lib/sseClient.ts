@@ -7,7 +7,12 @@ export interface SseSubscriptionOptions {
   onReconnect?: () => void;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4040";
+const DEFAULT_API_BASE =
+  process.env.NODE_ENV === "production"
+    ? "https://makemytour-wgfh.onrender.com"
+    : "http://localhost:4040";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE;
 
 /**
  * Connects to a backend SSE endpoint using fetch + ReadableStream so JWT

@@ -23,7 +23,7 @@ export default function AuthModal() {
 
   const extractErrorMessage = (err: any): string => {
     if (!err?.response) {
-      return "Backend unavailable. Please ensure the MakeMyTour backend server is running on port 4040.";
+      return "Unable to reach the MakeMyTour backend server. Please check your connection or try again in a moment.";
     }
     const status = err.response.status;
     const msg = err.response.data?.message;
