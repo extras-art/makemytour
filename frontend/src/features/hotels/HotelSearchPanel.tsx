@@ -9,6 +9,8 @@ import {
   AlertCircle,
   Loader2,
   Building2,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
 import {
   fetchHotelDestinations,
@@ -53,8 +55,18 @@ export default function HotelSearchPanel() {
   const [filters, setFilters] = useState<HotelFilterState>(DEFAULT_FILTERS);
   const [sortBy, setSortBy] = useState<string>("recommended");
 
+  const [hasSearched, setHasSearched] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      return Boolean(
+        new URLSearchParams(window.location.search).get("destination")?.trim()
+      );
+    }
+    return false;
+  });
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
+
   const [results, setResults] = useState<HotelSearchResultDto[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -108,6 +120,7 @@ export default function HotelSearchPanel() {
           sortBy: s,
         });
         setResults(data);
+        setHasSearched(true);
       } catch (err: unknown) {
         const msg =
           (err as { response?: { data?: { message?: string } } })?.response
@@ -121,8 +134,10 @@ export default function HotelSearchPanel() {
   );
 
   useEffect(() => {
-    executeSearch();
-  }, [filters, sortBy]);
+    if (hasSearched) {
+      executeSearch();
+    }
+  }, [filters, sortBy, hasSearched]);
 
   const nights =
     checkIn && checkOut && checkOut > checkIn
@@ -271,69 +286,146 @@ export default function HotelSearchPanel() {
         </div>
       )}
 
-      {/* Recommended Hotels */}
-      <RecommendationSection sections={["hotels"]} embedded />
+      {/* Initial Discovery State vs Search Results */}
+      {!hasSearched ? (
+        <RecommendationSection sections={["hotels"]} embedded />
+      ) : (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 shadow-xs"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
+              Filters
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHasSearched(false);
+                setDestination("");
+                setFilters(DEFAULT_FILTERS);
+                setResults([]);
+                setError(null);
+              }}
+              className="ml-auto text-xs font-semibold text-blue-600 hover:underline"
+            >
+              Back to Recommended Hotels
+            </button>
+          </div>
 
-      {/* Results & Filters */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-3">
-          <HotelFilters
-            filters={filters}
-            onChange={setFilters}
-            onReset={() => setFilters(DEFAULT_FILTERS)}
-          />
-        </div>
-
-        <div className="lg:col-span-9 space-y-4">
-          <HotelSort
-            sortBy={sortBy}
-            onChange={setSortBy}
-            totalCount={results.length}
-          />
-
-          {loading ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 flex items-center justify-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-              Searching available properties...
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20">
+              <HotelFilters
+                filters={filters}
+                onChange={setFilters}
+                onReset={() => setFilters(DEFAULT_FILTERS)}
+              />
             </div>
-          ) : results.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
-              <Building2 className="w-10 h-10 text-slate-300 mx-auto" />
-              <h2 className="text-lg font-bold text-slate-800">
-                No matching hotels found
-              </h2>
-              <p className="text-sm text-slate-500">
-                Try clearing some filters, changing your destination, or
-                adjusting dates/rooms.
-              </p>
+
+            <div className="lg:col-span-9 space-y-4">
+              <HotelSort
+                sortBy={sortBy}
+                onChange={setSortBy}
+                totalCount={results.length}
+              />
+
+              {loading ? (
+                <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 flex items-center justify-center gap-2">
+                  <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                  Searching available properties...
+                </div>
+              ) : results.length === 0 ? (
+                <div className="bg-white border border-slate-200 rounded-2xl p-10 sm:p-12 text-center space-y-3">
+                  <Building2 className="w-10 h-10 text-slate-300 mx-auto" />
+                  <h2 className="text-lg font-bold text-slate-800">
+                    No matching hotels found
+                  </h2>
+                  <p className="text-sm text-slate-500 max-w-md mx-auto">
+                    Try clearing some filters, changing your destination, or
+                    adjusting your stay dates and room count.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setFilters(DEFAULT_FILTERS)}
+                      className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                    >
+                      Clear Filters
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHasSearched(false);
+                        setDestination("");
+                        setFilters(DEFAULT_FILTERS);
+                        setResults([]);
+                      }}
+                      className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50"
+                    >
+                      Modify Search
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {results.map((h) => (
+                    <HotelCard
+                      key={h.id}
+                      hotel={h}
+                      checkIn={checkIn}
+                      checkOut={checkOut}
+                      rooms={rooms}
+                      adults={adults}
+                      childrenCount={childrenCount}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile / Tablet Filter Drawer */}
+      {mobileFiltersOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden bg-slate-900/50 backdrop-blur-xs flex justify-end"
+          onClick={() => setMobileFiltersOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-80 max-w-[90vw] bg-slate-50 h-full overflow-y-auto p-4 space-y-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-slate-900">
+                Filter Hotels
+              </span>
               <button
                 type="button"
-                onClick={() => {
-                  setDestination("");
-                  setFilters(DEFAULT_FILTERS);
-                }}
-                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="Close filters"
+                className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600"
               >
-                Reset Search & Filters
+                <X className="w-4 h-4" />
               </button>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {results.map((h) => (
-                <HotelCard
-                  key={h.id}
-                  hotel={h}
-                  checkIn={checkIn}
-                  checkOut={checkOut}
-                  rooms={rooms}
-                  adults={adults}
-                  childrenCount={childrenCount}
-                />
-              ))}
-            </div>
-          )}
+            <HotelFilters
+              filters={filters}
+              onChange={setFilters}
+              onReset={() => setFilters(DEFAULT_FILTERS)}
+            />
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold"
+            >
+              Apply Filters ({results.length})
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

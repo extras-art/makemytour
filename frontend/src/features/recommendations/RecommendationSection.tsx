@@ -57,7 +57,7 @@ export default function RecommendationSection({
 
   const wrapperClass = embedded
     ? "space-y-8"
-    : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12";
+    : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10";
 
   return (
     <div className={wrapperClass}>
