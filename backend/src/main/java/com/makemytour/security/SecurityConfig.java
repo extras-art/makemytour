@@ -45,6 +45,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/recommendations").permitAll()
                 .requestMatchers("/api/seats/preferences").authenticated()
                 .requestMatchers("/api/seats/flight/**").permitAll()
+                .requestMatchers("/api/hotels/preferences").authenticated()
                 .requestMatchers("/api/hotels/**").permitAll()
                 .requestMatchers("/api/hotel-bookings/my").authenticated()
                 .requestMatchers("/api/hotel-bookings/**").permitAll()

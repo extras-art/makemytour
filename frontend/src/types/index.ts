@@ -399,24 +399,45 @@ export interface PageResponse<T> {
   size: number;
 }
 
+export interface RoomImageDto {
+  id: number;
+  imageUrl: string;
+  caption: string | null;
+}
+
 export interface RoomTypeDto {
   id: number;
   hotelId: number;
   roomName: string;
+  roomCategory: string;
   description: string;
   maxAdults: number;
   maxChildren: number;
   bedConfiguration: string;
+  roomSizeSqft: number;
+  roomView: string;
   mealPlan: string;
   breakfastIncluded: boolean;
   pricePerNight: number;
   effectivePricePerNight: number;
   taxesPerNight: number;
+  baseStayAmount: number;
+  taxesForStay: number;
+  serviceFee: number;
   totalStayPrice: number;
   totalInventory: number;
   availableRoomsForStay: number;
   bookable: boolean;
   imageUrl: string | null;
+  roomImages: RoomImageDto[];
+  amenities: string[];
+}
+
+export interface RoomPreferenceDto {
+  preferredCategory: string;
+  preferredBedConfig: string;
+  preferredView: string;
+  preferredAmenities: string[];
 }
 
 export interface HotelSearchResultDto {
@@ -501,6 +522,12 @@ export interface HotelFareSummaryDto {
   hotelAddress: string;
   roomTypeId: number;
   roomName: string;
+  roomCategory?: string;
+  bedConfiguration?: string;
+  roomSizeSqft?: number;
+  roomView?: string;
+  upgradedFromRoomName?: string | null;
+  preferenceSnapshot?: string | null;
   mealPlan: string;
   cancellationPolicy: string;
   checkIn: string;
@@ -546,6 +573,12 @@ export interface HotelBookingResponseDto {
   hotelImageUrl: string;
   roomTypeId: number;
   roomName: string;
+  roomCategory?: string;
+  bedConfiguration?: string;
+  roomSizeSqft?: number;
+  roomView?: string;
+  upgradedFromRoomName?: string | null;
+  preferenceSnapshot?: string | null;
   mealPlan: string;
   checkInTime: string;
   checkOutTime: string;
@@ -582,6 +615,10 @@ export interface HotelInvoiceDto {
   hotelName: string;
   hotelAddress: string;
   roomName: string;
+  roomCategory?: string;
+  bedConfiguration?: string;
+  roomView?: string;
+  upgradedFromRoomName?: string | null;
   mealPlan: string;
   checkIn: string;
   checkOut: string;

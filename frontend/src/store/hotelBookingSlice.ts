@@ -6,6 +6,9 @@ export interface HotelBookingDraft {
   hotelName: string;
   roomTypeId: number | null;
   roomName: string;
+  roomCategory: string;
+  upgradedFromRoomName: string | null;
+  preferenceSnapshot: string | null;
   checkIn: string;
   checkOut: string;
   roomCount: number;
@@ -24,6 +27,9 @@ const initialState: HotelBookingDraft = {
   hotelName: "",
   roomTypeId: null,
   roomName: "",
+  roomCategory: "",
+  upgradedFromRoomName: null,
+  preferenceSnapshot: null,
   checkIn: "",
   checkOut: "",
   roomCount: 1,
@@ -48,6 +54,9 @@ const hotelBookingSlice = createSlice({
         hotelName: string;
         roomTypeId: number;
         roomName: string;
+        roomCategory?: string;
+        upgradedFromRoomName?: string | null;
+        preferenceSnapshot?: string | null;
         checkIn: string;
         checkOut: string;
         roomCount: number;
@@ -59,6 +68,9 @@ const hotelBookingSlice = createSlice({
       state.hotelName = action.payload.hotelName;
       state.roomTypeId = action.payload.roomTypeId;
       state.roomName = action.payload.roomName;
+      state.roomCategory = action.payload.roomCategory || "";
+      state.upgradedFromRoomName = action.payload.upgradedFromRoomName || null;
+      state.preferenceSnapshot = action.payload.preferenceSnapshot || null;
       state.checkIn = action.payload.checkIn;
       state.checkOut = action.payload.checkOut;
       state.roomCount = action.payload.roomCount;

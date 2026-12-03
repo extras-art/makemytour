@@ -315,24 +315,43 @@ public class HotelSearchService {
         BigDecimal stayTaxes = baseStay.multiply(gstRate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         BigDecimal totalStay = baseStay.add(stayTaxes).add(SERVICE_FEE_PER_BOOKING).setScale(2, RoundingMode.HALF_UP);
 
+        List<RoomImageDto> roomImgs = rt.getRoomImages() == null ? List.of() : rt.getRoomImages().stream()
+            .map(img -> RoomImageDto.builder()
+                .id(img.getId())
+                .imageUrl(img.getImageUrl())
+                .caption(img.getCaption())
+                .build())
+            .toList();
+        List<String> roomAmenities = rt.getRoomAmenities() == null ? List.of() : rt.getRoomAmenities().stream()
+            .map(HotelRoomAmenity::getAmenityName)
+            .toList();
+
         return RoomTypeDto.builder()
             .id(rt.getId())
             .hotelId(h.getId())
             .roomName(rt.getRoomName())
+            .roomCategory(rt.getRoomCategory())
             .description(rt.getDescription())
             .maxAdults(rt.getMaxAdults())
             .maxChildren(rt.getMaxChildren())
             .bedConfiguration(rt.getBedConfiguration())
+            .roomSizeSqft(rt.getRoomSizeSqft())
+            .roomView(rt.getRoomView())
             .mealPlan(rt.getMealPlan())
             .breakfastIncluded(rt.isBreakfastIncluded())
             .pricePerNight(rt.getPricePerNight())
             .effectivePricePerNight(effectiveNight)
             .taxesPerNight(taxesPerNight)
+            .baseStayAmount(baseStay.setScale(2, RoundingMode.HALF_UP))
+            .taxesForStay(stayTaxes.setScale(2, RoundingMode.HALF_UP))
+            .serviceFee(SERVICE_FEE_PER_BOOKING)
             .totalStayPrice(totalStay)
             .totalInventory(rt.getTotalInventory())
             .availableRoomsForStay(minAvail)
             .bookable(minAvail >= rooms)
             .imageUrl(rt.getImageUrl() != null ? rt.getImageUrl() : h.getPrimaryImageUrl())
+            .roomImages(roomImgs)
+            .amenities(roomAmenities)
             .build();
     }
 

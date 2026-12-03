@@ -3,6 +3,7 @@ import {
   HotelCouponDto,
   HotelDetailsDto,
   HotelSearchResultDto,
+  RoomPreferenceDto,
   RoomTypeDto,
 } from "@/types";
 
@@ -85,5 +86,35 @@ export async function validateHotelCoupon(payload: {
   discountAmount: number;
 }> {
   const res = await api.post("/api/hotels/coupons/validate", payload);
+  return res.data;
+}
+
+export async function checkRoomAvailability(
+  roomTypeId: number,
+  params: { checkIn: string; checkOut: string; rooms: number }
+): Promise<{
+  roomTypeId: number;
+  available: boolean;
+  minAvailableRooms: number;
+  message: string;
+}> {
+  const res = await api.get(`/api/hotels/rooms/${roomTypeId}/availability`, {
+    params,
+  });
+  return res.data;
+}
+
+export async function fetchRoomPreferences(): Promise<RoomPreferenceDto> {
+  const res = await api.get<RoomPreferenceDto>("/api/hotels/preferences");
+  return res.data;
+}
+
+export async function saveRoomPreferences(
+  payload: RoomPreferenceDto
+): Promise<RoomPreferenceDto> {
+  const res = await api.put<RoomPreferenceDto>(
+    "/api/hotels/preferences",
+    payload
+  );
   return res.data;
 }

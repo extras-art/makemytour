@@ -19,24 +19,63 @@ public class HotelDtos {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
+    public static class RoomImageDto {
+        private Long id;
+        private String imageUrl;
+        private String caption;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class RoomTypeDto {
         private Long id;
         private Long hotelId;
         private String roomName;
+        private String roomCategory;
         private String description;
         private int maxAdults;
         private int maxChildren;
         private String bedConfiguration;
+        private int roomSizeSqft;
+        private String roomView;
+        private String upgradedFromRoomName;
+        private String preferenceSnapshot;
         private String mealPlan;
         private boolean breakfastIncluded;
         private BigDecimal pricePerNight;
         private BigDecimal effectivePricePerNight;
         private BigDecimal taxesPerNight;
+        private BigDecimal baseStayAmount;
+        private BigDecimal taxesForStay;
+        private BigDecimal serviceFee;
         private BigDecimal totalStayPrice;
         private int totalInventory;
         private int availableRoomsForStay;
         private boolean bookable;
         private String imageUrl;
+        private List<RoomImageDto> roomImages;
+        private List<String> amenities;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RoomPreferenceDto {
+        private String preferredCategory;
+        private String preferredBedConfig;
+        private String preferredView;
+        private List<String> preferredAmenities;
+    }
+
+    @Data
+    public static class RoomPreferenceRequest {
+        private String preferredCategory = "NONE";
+        private String preferredBedConfig = "NONE";
+        private String preferredView = "NONE";
+        private List<String> preferredAmenities;
     }
 
     @Data
@@ -201,6 +240,12 @@ public class HotelDtos {
         private String hotelAddress;
         private Long roomTypeId;
         private String roomName;
+        private String roomCategory;
+        private String bedConfiguration;
+        private int roomSizeSqft;
+        private String roomView;
+        private String upgradedFromRoomName;
+        private String preferenceSnapshot;
         private String mealPlan;
         private String cancellationPolicy;
         @JsonFormat(pattern = "yyyy-MM-dd")
@@ -263,6 +308,8 @@ public class HotelDtos {
         private String contactPhone;
         @Size(max = 500)
         private String specialRequests;
+        private String upgradedFromRoomName;
+        private String preferenceSnapshot;
         @Valid
         @NotEmpty(message = "At least one guest is required")
         private List<HotelGuestInput> guests;
@@ -294,6 +341,12 @@ public class HotelDtos {
         private String hotelImageUrl;
         private Long roomTypeId;
         private String roomName;
+        private String roomCategory;
+        private String bedConfiguration;
+        private int roomSizeSqft;
+        private String roomView;
+        private String upgradedFromRoomName;
+        private String preferenceSnapshot;
         private String mealPlan;
         private String checkInTime;
         private String checkOutTime;
@@ -338,6 +391,10 @@ public class HotelDtos {
         private String hotelName;
         private String hotelAddress;
         private String roomName;
+        private String roomCategory;
+        private String bedConfiguration;
+        private String roomView;
+        private String upgradedFromRoomName;
         private String mealPlan;
         @JsonFormat(pattern = "yyyy-MM-dd")
         private LocalDate checkIn;

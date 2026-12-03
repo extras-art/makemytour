@@ -46,6 +46,15 @@ public class HotelBooking {
     @JoinColumn(name = "room_type_id", nullable = false)
     private HotelRoomType roomType;
 
+    @Column(name = "room_category", length = 50)
+    private String roomCategory;
+
+    @Column(name = "upgraded_from_room_name", length = 120)
+    private String upgradedFromRoomName;
+
+    @Column(name = "preference_snapshot", length = 300)
+    private String preferenceSnapshot;
+
     @Column(name = "check_in", nullable = false)
     private LocalDate checkIn;
 

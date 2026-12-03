@@ -43,8 +43,21 @@ export default function HotelInvoice({ invoice }: HotelInvoiceProps) {
           <p className="text-sm font-bold text-slate-900">{invoice.hotelName}</p>
           <p className="text-slate-600">{invoice.hotelAddress}</p>
           <p className="text-slate-700">
-            {invoice.roomName} ({invoice.mealPlan})
+            {invoice.roomName}
+            {invoice.roomCategory ? ` (${invoice.roomCategory})` : ""} (
+            {invoice.mealPlan})
           </p>
+          {(invoice.bedConfiguration || invoice.roomView) && (
+            <p className="text-slate-500">
+              {invoice.bedConfiguration}
+              {invoice.roomView ? ` · ${invoice.roomView}` : ""}
+            </p>
+          )}
+          {invoice.upgradedFromRoomName && (
+            <p className="text-blue-700 font-medium">
+              Upgraded from {invoice.upgradedFromRoomName}
+            </p>
+          )}
         </div>
         <div className="space-y-1 sm:text-right">
           <p className="font-bold uppercase text-slate-400">Billed To</p>

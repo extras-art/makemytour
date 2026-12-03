@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "hotel_room_types")
@@ -53,6 +55,27 @@ public class HotelRoomType {
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
+
+    @Column(name = "room_category", nullable = false, length = 50)
+    @Builder.Default
+    private String roomCategory = "STANDARD";
+
+    @Column(name = "room_size_sqft", nullable = false)
+    @Builder.Default
+    private int roomSizeSqft = 280;
+
+    @Column(name = "room_view", nullable = false, length = 60)
+    @Builder.Default
+    private String roomView = "City View";
+
+    @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("displayOrder ASC")
+    @Builder.Default
+    private List<HotelRoomImage> roomImages = new ArrayList<>();
+
+    @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<HotelRoomAmenity> roomAmenities = new ArrayList<>();
 
     @Column(nullable = false)
     @Builder.Default

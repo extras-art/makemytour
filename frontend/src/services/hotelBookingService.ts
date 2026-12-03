@@ -36,6 +36,8 @@ export async function createHotelBookingApi(payload: {
   contactEmail: string;
   contactPhone: string;
   specialRequests?: string;
+  upgradedFromRoomName?: string;
+  preferenceSnapshot?: string;
   guests: HotelGuestInput[];
 }): Promise<HotelBookingResponseDto> {
   const res = await api.post<HotelBookingResponseDto>(

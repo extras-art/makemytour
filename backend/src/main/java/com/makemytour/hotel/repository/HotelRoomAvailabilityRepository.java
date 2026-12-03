@@ -9,8 +9,11 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface HotelRoomAvailabilityRepository extends JpaRepository<HotelRoomAvailability, Long> {
+
+    Optional<HotelRoomAvailability> findByRoomTypeIdAndAvailabilityDate(Long roomTypeId, LocalDate availabilityDate);
 
     @Query("""
         SELECT a FROM HotelRoomAvailability a

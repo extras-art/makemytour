@@ -129,6 +129,8 @@ export default function HotelBillingPage() {
         contactEmail: draft.contactEmail,
         contactPhone: draft.contactPhone,
         specialRequests: draft.specialRequests || undefined,
+        upgradedFromRoomName: draft.upgradedFromRoomName || undefined,
+        preferenceSnapshot: draft.preferenceSnapshot || undefined,
         guests: draft.guests,
       });
 

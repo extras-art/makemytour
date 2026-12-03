@@ -66,17 +66,27 @@ export default function HotelDetailsPage() {
     };
   }, [hotelId, checkIn, checkOut, rooms, adults, childrenCount]);
 
-  const handleSelectRoom = (room: RoomTypeDto) => {
+  const handleSelectRoom = (payload: {
+    room: RoomTypeDto;
+    checkIn: string;
+    checkOut: string;
+    roomCount: number;
+    upgradedFromRoomName: string | null;
+    preferenceSnapshot: string | null;
+  }) => {
     if (!hotel) return;
     dispatch(
       setHotelSelection({
         hotelId: hotel.id,
         hotelName: hotel.name,
-        roomTypeId: room.id,
-        roomName: room.roomName,
-        checkIn: hotel.checkIn,
-        checkOut: hotel.checkOut,
-        roomCount: hotel.rooms,
+        roomTypeId: payload.room.id,
+        roomName: payload.room.roomName,
+        roomCategory: payload.room.roomCategory,
+        upgradedFromRoomName: payload.upgradedFromRoomName,
+        preferenceSnapshot: payload.preferenceSnapshot,
+        checkIn: payload.checkIn,
+        checkOut: payload.checkOut,
+        roomCount: payload.roomCount,
         adultCount: hotel.adults,
         childCount: hotel.children,
       })

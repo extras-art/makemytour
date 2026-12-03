@@ -4,12 +4,19 @@ import React from "react";
 import { MapPin, Star, Clock, ShieldCheck, Sparkles } from "lucide-react";
 import { HotelDetailsDto, RoomTypeDto } from "@/types";
 import HotelImageGallery from "./HotelImageGallery";
-import RoomTypeCard from "./RoomTypeCard";
+import RoomSelectionSection from "./RoomSelectionSection";
 import ReviewSection from "@/features/reviews/ReviewSection";
 
 interface HotelDetailsProps {
   hotel: HotelDetailsDto;
-  onSelectRoom: (room: RoomTypeDto) => void;
+  onSelectRoom: (payload: {
+    room: RoomTypeDto;
+    checkIn: string;
+    checkOut: string;
+    roomCount: number;
+    upgradedFromRoomName: string | null;
+    preferenceSnapshot: string | null;
+  }) => void;
 }
 
 export default function HotelDetails({
@@ -137,26 +144,11 @@ export default function HotelDetails({
         </div>
       </div>
 
-      {/* Room Types */}
-      <div className="space-y-3">
-        <h2 className="text-xl font-bold text-slate-900">
-          Choose Your Room ({hotel.roomTypes.length} options)
-        </h2>
-        <div className="space-y-4">
-          {hotel.roomTypes.map((rt) => (
-            <RoomTypeCard
-              key={rt.id}
-              room={rt}
-              nights={hotel.nights}
-              requestedRooms={hotel.rooms}
-              adults={hotel.adults}
-              childrenCount={hotel.children}
-              cancellationPolicy={hotel.cancellationPolicy}
-              onSelect={onSelectRoom}
-            />
-          ))}
-        </div>
-      </div>
+      {/* Room Selection, Preview & Upgrades */}
+      <RoomSelectionSection
+        hotel={hotel}
+        onContinueToGuestDetails={onSelectRoom}
+      />
 
       {/* Traveller Reviews & Ratings */}
       <ReviewSection targetType="HOTEL" targetId={hotel.id} />

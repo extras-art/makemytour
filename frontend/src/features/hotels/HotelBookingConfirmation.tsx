@@ -68,8 +68,22 @@ export default function HotelBookingConfirmation({
             {booking.hotelAddress}
           </p>
           <p className="text-xs text-slate-700 font-semibold pt-1">
-            {booking.roomName} · {booking.mealPlan}
+            {booking.roomName}
+            {booking.roomCategory ? ` (${booking.roomCategory})` : ""} ·{" "}
+            {booking.mealPlan}
           </p>
+          {(booking.bedConfiguration || booking.roomView) && (
+            <p className="text-[11px] text-slate-500">
+              {booking.bedConfiguration}
+              {booking.roomView ? ` · ${booking.roomView}` : ""}
+              {booking.roomSizeSqft ? ` · ${booking.roomSizeSqft} sq ft` : ""}
+            </p>
+          )}
+          {booking.upgradedFromRoomName && (
+            <p className="text-[11px] text-blue-700 font-medium">
+              Upgraded from {booking.upgradedFromRoomName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
